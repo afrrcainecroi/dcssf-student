@@ -56,6 +56,11 @@
   loadAsset("navigation-data.js", () => {
     if (!sidebar || !Array.isArray(window.DCSSF_NAVIGATION)) return;
     const activePath = location.pathname.endsWith("/") ? `${location.pathname}index.html` : location.pathname;
+    const switcher = document.createElement("a");
+    switcher.className = "manual-switch";
+    switcher.href = new URL("../cybersecurity/index.html", manualBase).href;
+    switcher.textContent = "Manuale professionale di cybersecurity →";
+    sidebar.append(switcher);
     for (const [section, items] of window.DCSSF_NAVIGATION) {
       if (!Array.isArray(items)) continue;
       const links = items.map(([href, label]) => makeLink(href, label, activePath)).filter(Boolean);

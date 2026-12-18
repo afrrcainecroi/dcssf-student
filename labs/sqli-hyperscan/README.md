@@ -2,7 +2,7 @@
 
 ## Stato e qualificazione DOC-028B
 
-La fixture contiene i due HDB didattici `regression-v1/teaching.hdb` e `regression-v1/teaching-v2.hdb`; hash e risultati storici sono riportati in `docs/qualification/DOC-028B-QUALIFICATION.md`. La presenza statica degli artefatti non dimostra che siano stati generati nuovamente o che siano compatibili con ogni runtime. DOC-028B conserva l'esito complessivo **BLOCKED** perché l'aggiornamento dinamico del SET HS-02 non è qualificato: il report storico registra `409 SET_MEMBER_MISSING` e una mappa invariata. I risultati storici delle altre modalità non qualificano una diversa installazione o i launcher correnti. Il laboratorio è didattico e non è una protezione di produzione.
+La fixture contiene i due HDB didattici `regression-v1/teaching.hdb` e `regression-v1/teaching-v2.hdb`. La presenza statica degli artefatti non dimostra che siano stati generati nuovamente o che siano compatibili con ogni runtime. I laboratori descrivono le prove previste e i relativi limiti; non costituiscono una qualificazione generale del runtime né una protezione di produzione.
 
 Il corpus è definito in `regression-v1/pattern-manifest.json`; le espressioni del SET ARS devono corrispondere esattamente ai byte UTF-8 del manifest. `build-databases.py` usa un compilatore C++ autonomo collegato alla libreria Hyperscan del runtime. Generare gli artefatti nello stesso ambiente/versione Hyperscan che li caricherà; i database serializzati da versioni diverse possono risultare incompatibili.
 

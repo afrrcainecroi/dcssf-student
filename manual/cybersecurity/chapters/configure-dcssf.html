@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Come si configura DCSSF: .conf, .ars e .scm</title>
 <link rel="stylesheet" href="../assets/manual.css"><script defer src="../assets/manual.js"></script>
-<meta name="author" content="Franco Arcieri"><meta name="description" content="Manuale III DCSSF: Come si configura DCSSF: .conf, .ars e .scm.">
+<meta name="author" content="Franco Arcieri"><meta name="description" content="Manuale professionale di cybersecurity DCSSF: Come si configura DCSSF: .conf, .ars e .scm.">
 </head>
 <body data-root="..">
 <header class="topbar"><button id="menu" class="mobile-menu">☰</button><a class="brand" href="../index.html">DCSSF <span>Manuale</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header>
 <div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content">
-<div class="crumb">Manuale III · Primi passi</div>
+<div class="crumb">Manuale professionale di cybersecurity · Primi passi</div>
 <h1>Come si configura DCSSF: .conf, .ars e .scm</h1>
 <p class="lead">Una configurazione completa ha tre parti: il file <code>.conf</code> descrive avvio e listener, il file <code>.ars</code> decide come trattare le richieste, il file <code>.scm</code> inizializza il contesto Scheme.</p>
 <figure class="diagram"><svg viewBox="0 0 760 145" role="img" aria-label="Il file conf avvia il sistema e carica il codice Scheme e la policy ARS; le richieste HTTP sono poi valutate dalle regole e inoltrate al backend quando consentite."><rect class="box" x="20" y="35" width="180" height="58" rx="8"/><text x="110" y="69" text-anchor="middle">enterprise.conf</text><path class="arrow" d="M200 64 H285"/><rect class="box" x="285" y="35" width="180" height="58" rx="8"/><text x="375" y="59" text-anchor="middle">enterprise.scm</text><text x="375" y="79" text-anchor="middle">enterprise.ars</text><path class="arrow" d="M465 64 H550"/><rect class="box" x="550" y="35" width="190" height="58" rx="8"/><text x="645" y="69" text-anchor="middle">listener DCSSF</text></svg><figcaption>Il file di configurazione individua inizializzatore e policy; le regole ARS decidono risposta o inoltro.</figcaption></figure>

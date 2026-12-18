@@ -12,6 +12,11 @@
   const routePath=path=>{const pathname=new URL(path,location.href).pathname;return pathname.endsWith("/")?`${pathname}index.html`:pathname};
   const scrollKey=`dcssf-sidebar-scroll:${manualBase.pathname}:${routePath(location.href)}`;
   if(sidebar){
+    const switcher=document.createElement("a");
+    switcher.className="manual-switch";
+    switcher.href=new URL("../reference/index.html",manualBase).href;
+    switcher.textContent="Riferimento tecnico →";
+    sidebar.append(switcher);
     const links=[];
     const seenSidebar=new Set();
     const currentPath=routePath(location.href);
@@ -37,7 +42,7 @@
   const mainContent=document.querySelector("main.content");
   if(mainContent&&!mainContent.querySelector(".manual-footer")){
     const footer=document.createElement("footer");footer.className="manual-footer";
-    const label=document.createElement("span");label.textContent="Franco Arcieri · Manuale III — Cybersecurity Designer";
+    const label=document.createElement("span");label.textContent="Franco Arcieri · Manuale professionale di cybersecurity";
     const link=document.createElement("a");link.href=`${root}/autore.html`;link.textContent="Informazioni editoriali";
     footer.append(label,link);mainContent.append(footer);
   }

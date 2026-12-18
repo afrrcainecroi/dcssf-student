@@ -20,7 +20,7 @@ bash labs/lab-01-enterprise-api-waf/run-va.sh config/baseline.conf
 bash labs/lab-01-enterprise-api-waf/run-va.sh config/protected.conf
 ```
 
-Terminale 3: invia la richiesta lecita e i casi sintetici usando l'indirizzo e i comandi della pagina <a href="../../manual/labs/lab-01-enterprise-api-waf/index.html">LAB-01 nel Manuale III</a>. Confronta risposte e contatori backend. Le policy baseline e protetta sono incluse in `policies/`; non è necessario installare file da un altro progetto.
+Terminale 3: invia la richiesta lecita e i casi sintetici usando l'indirizzo e i comandi della pagina <a href="../../manual/labs/lab-01-enterprise-api-waf/index.html">LAB-01 nel Manuale professionale di cybersecurity</a>. Confronta risposte e contatori backend. Le policy baseline e protetta sono incluse in `policies/`; non è necessario installare file da un altro progetto.
 
 Arresta VA con Ctrl-C o `bash labs/lab-01-enterprise-api-waf/stop-va.sh`; termina il backend con `bash labs/lab-01-enterprise-api-waf/stop-services.sh`.
 

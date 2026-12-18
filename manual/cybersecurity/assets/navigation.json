@@ -4,7 +4,7 @@
     [
       [
         "index.html",
-        "Manuale III · Cybersecurity Designer"
+        "Manuale professionale di cybersecurity · Cybersecurity Designer"
       ],
       [
         "autore.html",
@@ -72,16 +72,16 @@
       [
         "labs/first-page/ars-examples/cooperation.html",
         "G · Cooperazione IPS/IDS · micro-esempi"
-      ],
-      [
-        "labs/first-page/ars-examples/qualification.html",
-        "Qualificazione runtime · micro-esempi"
       ]
     ]
   ],
   [
     "4 · Regole WAF",
     [
+      [
+        "chapters/http-request-protection.html",
+        "Caso professionale · Dalla richiesta HTTP alla protezione applicativa"
+      ],
       [
         "chapters/waf-ips.html",
         "Regole WAF · route e decisione inline"

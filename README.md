@@ -2,11 +2,11 @@
 
 DCSSF is a framework for applying policy to application requests and correlating observed events across services that cooperate in distributed workflows. It provides mechanisms for inline request handling and asynchronous event processing. Applications and participating organizations remain responsible for identity, authorization, data integrity, and transaction commits.
 
-This student repository includes the public user manuals, runnable synthetic service examples, WAF labs, starter policies, and fixtures. The examples support study and design work; “didactic” describes the manual and fixtures, not a restriction on how the project may be used.
+This student repository includes the technical reference, the professional cybersecurity manual, runnable synthetic service examples, WAF labs, starter policies, and fixtures. The examples support study and design work; “didactic” describes the manual and fixtures, not a restriction on how the project may be used.
 
-- **Manuals:** open [`manual/index.html`](manual/index.html) locally for the three-document portal: development, technical reference, and professional WAF/IDS/IPS.
+- **Manuals:** open [`manual/index.html`](manual/index.html) locally for the two-document portal: technical reference and professional cybersecurity manual for WAF/IDS/IPS.
 - **Language guide:** [`manual/reference/language/index.html`](manual/reference/language/index.html).
-- **Language conformance notes:** [`LANGUAGE-V2-CONFORMANCE.md`](LANGUAGE-V2-CONFORMANCE.md).
+- **HTTP observation reference:** [`manual/reference/language/http-observations.html`](manual/reference/language/http-observations.html).
 - **Distribution notes:** [`DISTRIBUTION.md`](DISTRIBUTION.md).
 - **Historical release record:** [v0.1.0](https://github.com/afrrcainecroi/dcssf-cybersecurity-labs/releases/tag/v0.1.0). The record is retained as a historical identifier.
 

@@ -1,6 +1,6 @@
 # ARS examples qualification suite
 
-Il catalogo `catalog.json` è la sorgente dei 77 micro-esempi. `tools/render_manual.py` genera la biblioteca in `manual/cybersecurity/tutorials/ars-examples/` (Manuale III); la cartella generata in `manual/reference/language/` è rimossa dal renderer per evitare una copia nel Manuale II. Le pagine del Manuale II possono rimandare alla biblioteca, ma restano un riferimento tecnico del linguaggio.
+Il catalogo `catalog.json` è la sorgente dei 77 micro-esempi. `tools/render_manual.py` genera la biblioteca in `manual/cybersecurity/tutorials/ars-examples/` (Manuale professionale di cybersecurity); la cartella generata in `manual/reference/language/` è rimossa dal renderer per evitare una copia nel Riferimento tecnico. Le pagine del Riferimento tecnico possono rimandare alla biblioteca, ma restano un riferimento tecnico del linguaggio.
 
 La suite contiene fixture isolate per categoria, un backend sintetico e il runner `run_suite.py`. Tutti i listener del backend e le URL client usano `127.0.0.1`; DCSSF usa l'immagine autorevole `francoarcieri/dcssf:07.05` con rete host. Il runner avvia una categoria per volta, riserva una porta TCP loopback effimera e la passa al backend che la eredita. Crea una copia temporanea isolata della fixture sostituendo il solo endpoint di forwarding; non modifica gli esempi sorgente.
 

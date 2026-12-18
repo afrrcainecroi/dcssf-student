@@ -10,7 +10,7 @@ GUILE_LOAD_COMPILED_PATH="${DCSSF_GUILE_LOAD_COMPILED_PATH:-/new_devs/usr/local/
 LD_LIBRARY_PATH="${DCSSF_LD_LIBRARY_PATH:-/new_devs/usr/local/mtfa-guile-libs/lib/:/new_devs/usr/local/shared/lib/}"
 command -v docker >/dev/null 2>&1 || { echo "Docker è necessario." >&2; exit 2; }
 [[ "$(uname -s)" == Linux ]] || { echo "Il laboratorio usa host networking Docker su Linux." >&2; exit 2; }
-docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "Immagine mancante: $IMAGE; usare check-runtime-image.sh e la preparazione Manuale III." >&2; exit 2; }
+docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "Immagine mancante: $IMAGE; usare check-runtime-image.sh e la preparazione Manuale professionale di cybersecurity." >&2; exit 2; }
 docker container inspect "$NAME" >/dev/null 2>&1 && { echo "Container $NAME già presente; fermarlo con stop-va.sh." >&2; exit 1; }
 "$PYTHON" - <<'PY'
 import socket

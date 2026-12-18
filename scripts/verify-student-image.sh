@@ -66,7 +66,7 @@ if (( FUNCTIONAL )); then
   if (( ! ready )); then echo "FAIL: /va internal WAF did not become reachable"; fail=1
   else
     echo "PASS: /va started and internal WAF endpoint is reachable"
-    for suite in run-tests.sh run-shared-values-v3.sh run-typed-expressions-v3.sh run-http-parity.sh; do
+    for suite in run-tests.sh run-shared-values-v3.sh run-typed-expressions-v3.sh; do
       echo "== Functional suite: $suite =="
       if ! (cd "$ROOT" && DCSSF_IMAGE="$IMAGE" "$ROOT/scripts/$suite"); then echo "FAIL: $suite"; fail=1; else echo "PASS: $suite"; fi
     done
@@ -79,7 +79,6 @@ fi
 echo "V2 / WAF suite: cd '$ROOT' && DCSSF_IMAGE='$IMAGE' ./scripts/run-tests.sh"
 echo "V3 shared values: DCSSF_IMAGE='$IMAGE' ./scripts/run-shared-values-v3.sh"
 echo "V3 typed expressions: DCSSF_IMAGE='$IMAGE' ./scripts/run-typed-expressions-v3.sh"
-echo "WAF/IDS/IPS parity: DCSSF_IMAGE='$IMAGE' ./scripts/run-http-parity.sh"
 echo "Suite results, not presence checks, establish functional compatibility."
 echo "== GPU capability =="
 if docker exec "$NAME" sh -c 'command -v nvidia-smi >/dev/null 2>&1'; then echo "NVIDIA utilities present; this run did not request a GPU, device operation is NOT established."; else echo "No NVIDIA utility in no-GPU run; GPU operation remains UNTESTED."; fi

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalla richiesta HTTP alla protezione applicativa · Manuale professionale di cybersecurity</title>
+<meta name="description" content="Caso professionale: scenario, rischio applicativo, ruolo del WAF e limiti del controllo HTTP inline.">
+<link rel="stylesheet" href="../assets/manual.css"><script defer src="../assets/manual.js"></script>
+<meta name="author" content="Franco Arcieri">
+</head>
+<body data-root="..">
+<header class="topbar"><button id="menu" class="mobile-menu">☰</button><a class="brand" href="../index.html">DCSSF <span>Cybersecurity</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header>
+<div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content">
+<div class="crumb">Manuale professionale di cybersecurity · Controlli WAF</div>
+<h1>Dalla richiesta HTTP alla protezione applicativa</h1>
+<p class="lead">Caso di progettazione per un’API che riceve richieste di modifica ordine. Il punto centrale è decidere quali parti della richiesta il gateway può controllare prima dell’inoltro e quali garanzie restano al servizio applicativo.</p>
+<h2>Scenario</h2>
+<p>Un cliente invia una richiesta HTTP a un’API di gestione ordini. La richiesta contiene metodo, percorso, intestazioni e un corpo JSON con i campi necessari all’operazione. Il gateway WAF è collocato prima dell’upstream e applica una policy al traffico che attraversa quel percorso.</p>
+<h2>Rischio applicativo</h2>
+<p>Una policy può prendere una decisione diversa da quella attesa se client, proxy, WAF e backend interpretano in modo differente il metodo, il percorso, la query o il corpo. Campi assenti e campi presenti ma vuoti non sono equivalenti per ogni applicazione. JSON malformato, body parziale o parsing non uniforme possono lasciare fuori dal controllo dati che il backend usa. Anche una richiesta formalmente valida può tentare di modificare una risorsa appartenente a un altro utente o di compiere un’azione non autorizzata.</p>
+<h2>Ruolo del WAF</h2>
+<p>Il WAF applica controlli espliciti ai campi HTTP che il punto di enforcement rende disponibili. Una policy può rifiutare inline una richiesta che viola una condizione definita, oppure inoltrare una richiesta ammessa alla route prevista. Il rifiuto deve avvenire prima dell’inoltro se l’obiettivo è impedire che quella richiesta raggiunga l’upstream. Per distinguere un rifiuto locale da una risposta simile del backend, un progetto professionale definisce evidenze indipendenti, per esempio log upstream e contatori applicativi.</p>
+<p>Il rilevamento IDS opera su eventi osservati e può produrre report in modo asincrono. Un report successivo è evidenza di un evento o di una correlazione; non annulla un inoltro e non cambia la risposta già inviata al client.</p>
+<h2>Limiti e responsabilità</h2>
+<ul>
+<li>Il WAF può controllare solo i campi e le rappresentazioni visibili al suo parser; la normalizzazione deve essere coerente con quella del backend.</li>
+<li>Il controllo al gateway non sostituisce autenticazione, autorizzazione per oggetto, validazione di schema e regole di business nel servizio.</li>
+<li>La protezione dipende da route, proxy fidati, TLS, firewall e possibilità di aggirare direttamente il gateway.</li>
+<li>Un deny HTTP non dimostra da solo che il backend non abbia elaborato la richiesta; la verifica richiede un segnale indipendente.</li>
+<li>La correlazione asincrona IDS non fornisce commit, rollback, deduplicazione durevole o atomicità tra servizi.</li>
+<li>Questo scenario descrive un metodo di progettazione. Non afferma risultati di test né una qualificazione del runtime o di un deployment.</li>
+</ul>
+<h2>Domande di progetto</h2>
+<ol>
+<li>Quali metodi, route e campi servono davvero all’operazione?</li>
+<li>Come si distinguono campo assente, campo vuoto, JSON non valido e corpo incompleto?</li>
+<li>La richiesta può raggiungere l’upstream senza passare dal WAF?</li>
+<li>Quale controllo di autorizzazione per oggetto esegue il backend?</li>
+<li>Quale evidenza dimostra separatamente decisione del gateway e ricezione upstream?</li>
+</ol>
+<p>Per la sintassi delle policy e i campi osservabili, consulta il <a href="../../reference/index.html">riferimento tecnico</a>. Per un’attività guidata con fixture sintetiche, vedi il <a href="../../../labs/lab-01-enterprise-api-waf/README.md">laboratorio Enterprise API &amp; WAF</a>.</p>
+<nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

@@ -42,7 +42,7 @@ def extract(path):
 def section(path):
     relative = path.relative_to(ROOT).as_posix()
     if relative.startswith("language/ars-examples/") or relative == "language/ars-examples.html":
-        raise SystemExit("Generated ARS micro-examples belong to Manual III: run labs/ars-examples/tools/render_manual.py")
+        raise SystemExit("Generated ARS micro-examples belong to Professional Cybersecurity Manual: run labs/ars-examples/tools/render_manual.py")
     if relative == "index.html" or relative == "language/index.html":
         return "Inizio e linguaggio"
     if relative.startswith("language/"):

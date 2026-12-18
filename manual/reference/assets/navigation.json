@@ -4,7 +4,7 @@
     [
       [
         "index.html",
-        "Manuale II · ARS, Configuration e Guile"
+        "Riferimento tecnico · ARS, Configuration e Guile"
       ],
       [
         "language/index.html",
@@ -16,8 +16,8 @@
     "Linguaggio ARS",
     [
       [
-        "language/http-protection-test.html",
-        "Test del linguaggio · Dalla richiesta HTTP alla protezione applicativa · Manuale II"
+        "language/http-observations.html",
+        "Osservazioni HTTP · Riferimento tecnico DCSSF"
       ],
       [
         "language/ids-correlation.html",
@@ -46,7 +46,7 @@
       ],
       [
         "configuration.html",
-        "Formato dei file .conf · Manuale II"
+        "Formato dei file .conf · Riferimento tecnico"
       ],
       [
         "grammar-explorer.html",

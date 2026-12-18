@@ -68,3 +68,5 @@ pre.ars-policy{max-height:70vh;white-space:pre;overscroll-behavior:contain}
   .sidebar{top:112px;height:calc(100vh - 112px)}
   .search-results{top:112px;right:.75rem;width:min(460px,calc(100vw - 1.5rem))}
 }
+
+.manual-switch{display:block;margin:0 0 1rem;padding:.7rem .8rem;border:1px solid var(--accent);border-radius:8px;background:var(--paper);font-weight:700;text-decoration:none}.manual-switch:focus,.manual-switch:hover{outline:2px solid var(--accent);outline-offset:2px}
