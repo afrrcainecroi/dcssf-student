@@ -17,3 +17,7 @@ Scripts may create `run/`, `logs/`, and other temporary output while a student p
 ## Package manifest
 
 `STUDENT-PACKAGE-MANIFEST.json` records the files and hashes in this student distribution. It is metadata for this prepared package; it does not contain runtime results.
+
+## Branches
+
+`main` is the stable student distribution. Changes intended for a release are reviewed there before publication. `testing` is the development branch for ongoing edits and review; changes move to `main` after they are ready for a stable student release. Both branches start from this prepared baseline.

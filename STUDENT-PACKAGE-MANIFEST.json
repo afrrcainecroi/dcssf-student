@@ -3,7 +3,7 @@
   "created_utc": "2026-12-18T18:02:56.297204+00:00",
   "source_root": "dcssf-consolidamento-work/",
   "included_file_count": 283,
-  "included_bytes": 2668827,
+  "included_bytes": 2669143,
   "inclusion_policy": "three manuals, synthetic lab fixtures, public policies, required services and user-facing scripts",
   "excluded_policy": [
     "all run/ and logs/ directories at any depth",
@@ -30,8 +30,8 @@
     },
     {
       "path": "DISTRIBUTION.md",
-      "size_bytes": 1544,
-      "sha256": "857eb84c12ef43f0ff07bc7e0ef88b772f052a5a46c7cdb84c0490b12111feae"
+      "size_bytes": 1860,
+      "sha256": "3bcfbc4d59409da17e284bbc9ad087368018053b57a5a2fe0ff39adc3ea689e6"
     },
     {
       "path": ".gitignore",
