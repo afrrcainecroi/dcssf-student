@@ -1,0 +1,108 @@
+// Deterministic teaching profiles. Regex text is escaped for the ARS string lexer.
+DEFINE SET hs_teaching_patterns = {
+    "'\\s*OR\\s*'[^']*'\\s*=",
+    "\\bUNION\\s+SELECT\\b"
+};
+DEFINE SET hs_teaching_invalid = { "[" };
+DEFINE SET hs_teaching_limit = { "a" };
+
+DEFINE IPS "HS_READY"
+    CONDITION http.url is "/__lab/ready"
+    ACTION ANSWER 200 "HS-READY"
+;
+
+// All database preparation is an explicit control-plane request, never a scan action.
+DEFINE IPS "HS_EXTERNAL_V1_PREPARE"
+    CONDITION http.url is "/__lab/hs/external/v1/prepare"
+        CALL "lab-hs-prepare-external-v1" WITH http.url
+    ACTION ANSWER 200 "PROFILE_READY"
+;
+DEFINE IPS "HS_INTERNAL_PREPARE"
+    CONDITION http.url is "/__lab/hs/internal/prepare"
+        CALL "lab-hs-prepare-internal" WITH http.url
+    ACTION ANSWER 200 "PROFILE_READY"
+;
+DEFINE IPS "HS_INTERNAL_ADD_PATTERN"
+    CONDITION http.url is "/__lab/hs/internal/add-pattern"
+    ACTION tcp.redirect "127.0.0.1:32880"
+;
+DEFINE IPS "HS_INTERNAL_SET_MEMBER"
+    CONDITION http.url is "/__lab/hs/internal/membership"
+        http.query["pattern"] is in hs_teaching_patterns
+    ACTION ANSWER 200 "SET_MEMBER"
+;
+DEFINE IPS "HS_INTERNAL_SET_MEMBER_MISSING"
+    CONDITION http.url is "/__lab/hs/internal/membership"
+    ACTION ANSWER 409 "SET_MEMBER_MISSING"
+;
+DEFINE IDS "HS_INTERNAL_ADD_PATTERN"
+    CONDITION obs.event is net.send
+        http.url is "/__lab/hs/internal/add-pattern"
+    ACTION ADD http.query["pattern"] TO SET hs_teaching_patterns
+        REPORT hs_internal_set_add { "HS-INTERNAL-SET-UPDATED" }
+;
+DEFINE IPS "HS_EXTERNAL_V2_PREPARE"
+    CONDITION http.url is "/__lab/hs/external/v2/prepare"
+        CALL "lab-hs-prepare-external-v2" WITH http.url
+    ACTION ANSWER 200 "PROFILE_READY"
+;
+DEFINE IPS "HS_EXTERNAL_BAD_RELOAD"
+    CONDITION http.url is "/__lab/hs/external/bad-reload"
+        CALL "lab-hs-prepare-external-bad" WITH http.url
+    ACTION ANSWER 200 "PROFILE_REPLACED"
+;
+
+DEFINE IPS "HS_PREPARE_FAILED"
+    CONDITION http.url is "/__lab/hs/external/bad-reload"
+    ACTION ANSWER 503 "PROFILE_UPDATE_FAILED"
+;
+DEFINE IPS "HS_EXTERNAL_MISSING_PREPARE"
+    CONDITION http.url is "/__lab/hs/external/missing"
+        CALL "lab-hs-prepare-external-missing" WITH http.url
+    ACTION ANSWER 200 "PROFILE_READY"
+;
+DEFINE IPS "HS_EXTERNAL_MISSING_FAILED"
+    CONDITION http.url is "/__lab/hs/external/missing"
+    ACTION ANSWER 503 "PROFILE_NOT_FOUND"
+;
+DEFINE IPS "HS_INTERNAL_INVALID_PREPARE"
+    CONDITION http.url is "/__lab/hs/internal/invalid"
+        CALL "lab-hs-prepare-internal-invalid" WITH http.url
+    ACTION ANSWER 200 "PROFILE_READY"
+;
+DEFINE IPS "HS_INTERNAL_INVALID_FAILED"
+    CONDITION http.url is "/__lab/hs/internal/invalid"
+    ACTION ANSWER 503 "COMPILE_ERROR"
+;
+DEFINE IPS "HS_LIMIT_PROBE"
+    CONDITION http.url is "/__lab/hs/limit"
+        CALL "lab-hs-limit-probe" WITH http.url
+    ACTION ANSWER 200 "LIMIT_PROBE_COMPLETE"
+;
+DEFINE IPS "HS_LIMIT_PROBE_FAILED"
+    CONDITION http.url is "/__lab/hs/limit"
+    ACTION ANSWER 503 "LIMIT_PROBE_FAILED"
+;
+
+// The scan path performs only a scan against the last explicitly published profile.
+DEFINE IPS "HS_SCAN_MATCH_OR_ERROR_BLOCK"
+    CONDITION
+        http.method is HTTP.POST
+        http.url is "/search"
+        CALL "lab-sqli-match" WITH http.data["0_FULL_DATA"]
+    ACTION ANSWER 403 "HS_MATCH_OR_ERROR"
+;
+DEFINE IPS "HS_FORWARD_NO_MATCH"
+    CONDITION
+        http.method is HTTP.POST
+        http.url is "/search"
+    ACTION tcp.redirect "127.0.0.1:32880"
+;
+DEFINE IPS "HS_METHOD_NOT_ALLOWED"
+    CONDITION http.url is "/search"
+    ACTION ANSWER 405 "POST_REQUIRED"
+;
+DEFINE IPS "HS_UNKNOWN_CONTROL_ROUTE"
+    CONDITION http.url is "/__lab/hs/external/v1/prepare"
+    ACTION ANSWER 405 "GET_REQUIRED"
+;

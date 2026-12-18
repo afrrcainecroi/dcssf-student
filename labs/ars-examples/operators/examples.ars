@@ -1,0 +1,185 @@
+DEFINE IDS "ex_op_01" TIMEOUT 20
+    CONDITION http.url is "/ex/op/start"
+        VAR tx = http.query["tx"]
+    NEXT
+        http.url is "/ex/op/finish"
+        http.query["tx"] is tx
+        ACTION REPORT op_01 { FORMAT { "OP-01 id={}", tx } }
+;
+
+DEFINE IDS "ex_op_02" TIMEOUT 20
+    CONDITION http.url is "/ex/op2/start"
+        VAR tx = http.query["tx"]
+    NEXT
+        http.url is "/ex/op2/finish"
+        http.query["tx"] is tx
+        ACTION REPORT op_02 { FORMAT { "OP-02 id={}", tx } }
+;
+
+DEFINE IDS "ex_op_03" TIMEOUT 20
+    CONDITION http.url is "/ex/op3/start"
+        VAR tx = http.query["tx"]
+    NEXT
+        http.url is "/ex/op3/finish"
+        http.query["tx"] is tx
+        ACTION REPORT op_03 { FORMAT { "OP-03 id={}", tx } }
+;
+
+DEFINE IDS "ex_op_04"
+    CONDITION
+        (http.url is "/ex/op4/a")
+        AND
+        (http.url is "/ex/op4/b"
+            ACTION REPORT op_04 { "OP-04-AND" })
+;
+
+DEFINE IDS "ex_op_05"
+    CONDITION
+        (http.url is "/ex/op5/a")
+        AND
+        (http.url is "/ex/op5/b"
+            ACTION REPORT op_05 { "OP-05-AND" })
+;
+
+DEFINE IDS "ex_op_06"
+    CONDITION
+        (http.url is "/ex/op6/a" ACTION REPORT op_06 { "OP-06-OR" })
+        OR
+        (http.url is "/ex/op6/b" ACTION REPORT op_06 { "OP-06-OR" })
+;
+
+DEFINE IDS "ex_op_07"
+    CONDITION
+        (http.url is "/ex/op7/a" ACTION REPORT op_07 { "OP-07-OR" })
+        OR
+        (http.url is "/ex/op7/b" ACTION REPORT op_07 { "OP-07-OR" })
+;
+
+DEFINE IDS "ex_op_08"
+    CONDITION http.url is "/ex/op8/start"
+    NEXT
+        (http.url is "/ex/op8/primary" ACTION REPORT op_08 { "OP-08-PRIMARY" })
+        OR ELSE
+        (http.url is "/ex/op8/fallback" ACTION REPORT op_08 { "OP-08-FALLBACK" })
+;
+
+DEFINE IDS "ex_op_09"
+    CONDITION http.url is "/ex/op9/start"
+    NEXT
+        (http.url is "/ex/op9/primary" ACTION REPORT op_09 { "OP-09-PRIMARY" })
+        OR ELSE
+        (http.url is "/ex/op9/fallback" ACTION REPORT op_09 { "OP-09-FALLBACK" })
+;
+
+DEFINE IDS "ex_op_10_abandoned" TIMEOUT 3
+    CONDITION http.url is "/ex/op10/start"
+    NEXT http.url is "/ex/op10/never"
+        ACTION REPORT op_10_unexpected { "OP-10-COMPLETE" }
+;
+DEFINE IDS "ex_op_10_timeout"
+    CONDITION obs.event is "VR_TIMEOUT"
+        obs.name is "ex_op_10_abandoned"
+    ACTION REPORT op_10 { FORMAT { "OP-10-TIMEOUT={}", obs.tag } }
+;
+
+DEFINE IDS "ex_op_11" TIMEOUT 10
+    CONDITION http.url is "/ex/op11/start"
+        VAR tx = http.query["tx"]
+    NEXT http.url is "/ex/op11/finish"
+        http.query["tx"] is tx
+        ACTION REPORT op_11 { FORMAT { "OP-11={}", tx } }
+;
+
+DEFINE IDS "ex_op_12"
+    CONDITION http.url is "/ex/op12/start"
+        EXISTS http.query["tx"]
+        VAR tx = http.query["tx"]
+    NEXT http.url is "/ex/op12/end"
+        http.query["tx"] is tx
+        ACTION REPORT op_12 { FORMAT { "OP-12={}", tx } }
+;
+
+DEFINE IPS "operators_forward_01"
+    CONDITION http.url is "/ex/op/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_02"
+    CONDITION http.url is "/ex/op/finish"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_03"
+    CONDITION http.url is "/ex/op2/finish"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_04"
+    CONDITION http.url is "/ex/op2/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_05"
+    CONDITION http.url is "/ex/op3/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_06"
+    CONDITION http.url is "/ex/op3/finish"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_07"
+    CONDITION http.url is "/ex/op4/a"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_08"
+    CONDITION http.url is "/ex/op4/b"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_09"
+    CONDITION http.url is "/ex/op5/b"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_10"
+    CONDITION http.url is "/ex/op5/a"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_11"
+    CONDITION http.url is "/ex/op6/a"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_12"
+    CONDITION http.url is "/ex/op7/b"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_13"
+    CONDITION http.url is "/ex/op8/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_14"
+    CONDITION http.url is "/ex/op8/primary"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_15"
+    CONDITION http.url is "/ex/op9/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_16"
+    CONDITION http.url is "/ex/op9/fallback"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_17"
+    CONDITION http.url is "/ex/op10/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_18"
+    CONDITION http.url is "/ex/op11/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_19"
+    CONDITION http.url is "/ex/op11/finish"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_20"
+    CONDITION http.url is "/ex/op12/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "operators_forward_21"
+    CONDITION http.url is "/ex/op12/end"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;

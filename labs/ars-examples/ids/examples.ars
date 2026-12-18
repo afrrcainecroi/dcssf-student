@@ -1,0 +1,115 @@
+DEFINE IDS "ex_ids_01"
+    CONDITION http.url is "/ex/ids/single"
+    ACTION REPORT ids_01 { "IDS-01-SINGLE" }
+;
+
+DEFINE IDS "ex_ids_02"
+    CONDITION http.url is "/ex/ids/method"
+        http.method is HTTP.POST
+    ACTION REPORT ids_02 { "IDS-02-POST" }
+;
+
+DEFINE IDS "ex_ids_03"
+    CONDITION http.url is "/ex/ids/query"
+    ACTION REPORT ids_03 { FORMAT { "IDS-03-QUERY id={}", http.query["tx"] } }
+;
+
+DEFINE IDS "ex_ids_04"
+    CONDITION http.url is "/ex/ids/never"
+    ACTION REPORT ids_04 { "IDS-04-UNEXPECTED" }
+;
+
+DEFINE IDS "ex_ids_05"
+    CONDITION obs.event is net.send
+        http.url is "/ex/ids/net-send"
+    ACTION REPORT ids_05 { "IDS-05-NETSEND" }
+;
+
+DEFINE IDS "ex_ids_06"
+    CONDITION http.url is "/ex/ids/report-body"
+    ACTION REPORT ids_06 { "IDS-06-REPORT" }
+;
+
+DEFINE IDS "ex_ids_07"
+    CONDITION http.url is "/ex/ids/first"
+    ACTION REPORT ids_07 { "IDS-07-FIRST" }
+;
+
+DEFINE IDS "ex_ids_08"
+    CONDITION obs.event is net.send
+        http.url is "/ex/ids/both"
+    ACTION REPORT ids_08 { "IDS-08-BOTH" }
+;
+
+DEFINE IDS "ex_ids_09"
+    CONDITION http.url is "/ex/ids/format"
+    ACTION REPORT ids_09 { FORMAT { "IDS-09-FORMAT id={}", http.query["tx"] } }
+;
+
+DEFINE IDS "ex_ids_10"
+    CONDITION http.url is "/ex/ids/near"
+    ACTION REPORT ids_10 { "IDS-10-NEGATIVE" }
+;
+
+DEFINE IDS "ex_ids_11"
+    CONDITION http.url is "/ex/ids/report-a"
+    ACTION REPORT ids_11 { FORMAT { "IDS-11-A id={}", http.query["tx"] } }
+;
+
+DEFINE IPS "ex_ids_12_route"
+    CONDITION http.url is "/ex/ids/forward-report"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_ids_12"
+    CONDITION http.url is "/ex/ids/forward-report"
+    ACTION REPORT ids_12 { "IDS-12-OBSERVED" }
+;
+
+DEFINE IPS "ids_forward_01"
+    CONDITION http.url is "/ex/ids/single"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_02"
+    CONDITION http.url is "/ex/ids/method"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_03"
+    CONDITION http.url is "/ex/ids/query"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_04"
+    CONDITION http.url is "/ex/ids/no-report"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_05"
+    CONDITION http.url is "/ex/ids/net-send"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_06"
+    CONDITION http.url is "/ex/ids/report-body"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_07"
+    CONDITION http.url is "/ex/ids/first"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_08"
+    CONDITION http.url is "/ex/ids/both"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_09"
+    CONDITION http.url is "/ex/ids/format"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_10"
+    CONDITION http.url is "/ex/ids/nearby"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_11"
+    CONDITION http.url is "/ex/ids/report-a"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ids_forward_12"
+    CONDITION http.url is "/ex/ids/forward-report"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;

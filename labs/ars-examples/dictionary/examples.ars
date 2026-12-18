@@ -1,0 +1,104 @@
+DEFINE DICTIONARY dx_values = { "true": TRUE, "false": FALSE, "null": NULL, "counter": 0 };
+
+DEFINE DICTIONARY dx_mutable = {};
+
+DEFINE DICTIONARY dx_ids = {};
+
+DEFINE DICTIONARY dx_dynamic = {};
+
+DEFINE DICTIONARY dx_delete = { "key": "present" };
+
+DEFINE IPS "ex_dict_01"
+    CONDITION http.url is "/ex/dict/true"
+        dx_values["true"] is TRUE
+    ACTION ANSWER 200 "DICT-01-TRUE"
+;
+
+DEFINE IPS "ex_dict_02"
+    CONDITION http.url is "/ex/dict/false"
+        dx_values["false"] is FALSE
+    ACTION ANSWER 200 "DICT-02-FALSE"
+;
+
+DEFINE IPS "ex_dict_03"
+    CONDITION http.url is "/ex/dict/absent"
+        NOT dx_delete["absent"] EXISTS
+    ACTION ANSWER 200 "DICT-03-ABSENT"
+;
+
+DEFINE IPS "ex_dict_04_set"
+    CONDITION http.url is "/ex/dict/set"
+    ACTION SET dx_mutable["key"] = TRUE
+        ANSWER 200 "DICT-04-SET"
+;
+DEFINE IPS "ex_dict_04_check"
+    CONDITION http.url is "/ex/dict/check"
+        dx_mutable["key"] is TRUE
+    ACTION ANSWER 200 "DICT-04-READ"
+;
+
+DEFINE IPS "ex_dict_05_set"
+    CONDITION http.url is "/ex/dict/false-set"
+    ACTION SET dx_mutable["key"] = FALSE
+        ANSWER 200 "DICT-05-SET"
+;
+DEFINE IPS "ex_dict_05_check"
+    CONDITION http.url is "/ex/dict/false-check"
+        dx_mutable["key"] is FALSE
+    ACTION ANSWER 200 "DICT-05-FALSE"
+;
+
+DEFINE IPS "ex_dict_06_inc"
+    CONDITION http.url is "/ex/dict/count"
+    ACTION SET dx_values["counter"] = dx_values["counter"] + 1
+        ANSWER 200 "DICT-06-INCREMENTED"
+;
+DEFINE IPS "ex_dict_06_check"
+    CONDITION http.url is "/ex/dict/count-check"
+        dx_values["counter"] IS 1
+    ACTION ANSWER 200 "DICT-06-ONE"
+;
+
+DEFINE IPS "ex_dict_07_delete"
+    CONDITION http.url is "/ex/dict/delete"
+    ACTION SET dx_delete["key"] = UNDEFINED
+        ANSWER 200 "DICT-07-DELETED"
+;
+DEFINE IPS "ex_dict_07_check"
+    CONDITION http.url is "/ex/dict/delete-check"
+        NOT dx_delete["key"] EXISTS
+    ACTION ANSWER 200 "DICT-07-ABSENT"
+;
+
+DEFINE IPS "ex_dict_08_route"
+    CONDITION http.url is "/ex/dict/ids-set"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_dict_08_writer"
+    CONDITION obs.event is net.send
+        http.url is "/ex/dict/ids-set"
+    ACTION SET dx_ids["seen"] = TRUE
+        REPORT dict_ids_writer { "DICT-08-WRITTEN" }
+;
+DEFINE IPS "ex_dict_08_reader"
+    CONDITION http.url is "/ex/dict/ids-check"
+        dx_ids["seen"] is TRUE
+    ACTION ANSWER 200 "DICT-08-READ"
+;
+
+DEFINE IPS "ex_dict_09_set"
+    CONDITION http.url is "/ex/dict/dynamic-set"
+    ACTION SET dx_dynamic[http.query["key"]] = "marked"
+        ANSWER 200 "DICT-09-SET"
+;
+DEFINE IPS "ex_dict_09_check"
+    CONDITION http.url is "/ex/dict/dynamic-check"
+        dx_dynamic[http.query["key"]] is "marked"
+    ACTION ANSWER 200 "DICT-09-READ"
+;
+
+DEFINE IPS "ex_dict_10"
+    CONDITION http.url is "/ex/dict/null"
+        dx_values["null"] is NULL
+    ACTION ANSWER 200 "DICT-10-NULL"
+;

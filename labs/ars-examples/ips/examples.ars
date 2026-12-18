@@ -1,0 +1,91 @@
+DEFINE URLSET ex_ips_public = { /ex/ips/public/*, /ex/ips/status };
+
+DEFINE IPS "ex_ips_01"
+    CONDITION http.url is "/ex/ips/url"
+    ACTION ANSWER 403 "IPS-01-DENY"
+;
+
+DEFINE IPS "ex_ips_02"
+    CONDITION http.url is "/ex/ips/method"
+        NOT http.method is HTTP.POST
+    ACTION ANSWER 405 "IPS-02-POST-REQUIRED"
+;
+
+DEFINE IPS "ex_ips_03"
+    CONDITION http.url is "/ex/ips/header-required"
+        NOT EXISTS http.header["X-Lab-Token"]
+    ACTION ANSWER 400 "IPS-03-HEADER-REQUIRED"
+;
+
+DEFINE IPS "ex_ips_04"
+    CONDITION http.url is "/ex/ips/header-value"
+        NOT http.header["X-Lab-Token"] is "demo"
+    ACTION ANSWER 403 "IPS-04-HEADER-DENY"
+;
+
+DEFINE IPS "ex_ips_04_route"
+    CONDITION http.url is "/ex/ips/header-value"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_ips_05"
+    CONDITION http.url is "/ex/ips/query-required"
+        NOT EXISTS http.query["mode"]
+    ACTION ANSWER 400 "IPS-05-QUERY-REQUIRED"
+;
+
+DEFINE IPS "ex_ips_06"
+    CONDITION http.url is "/ex/ips/query-value"
+        EXISTS http.query["supplier"]
+        NOT http.query["supplier"] is "SUP-001"
+    ACTION ANSWER 403 "IPS-06-SUPPLIER-DENY"
+;
+
+DEFINE IPS "ex_ips_06_route"
+    CONDITION http.url is "/ex/ips/query-value"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_ips_07"
+    CONDITION http.url is "/ex/ips/answer"
+    ACTION ANSWER 418 "IPS-07-TEAPOT"
+;
+
+DEFINE IPS "ex_ips_08"
+    CONDITION http.url is "/ex/ips/exists"
+        EXISTS http.query["flag"]
+    ACTION ANSWER 202 "IPS-08-PRESENT"
+;
+
+DEFINE IPS "ex_ips_09"
+    CONDITION http.url is "/ex/ips/and"
+        http.method is HTTP.POST
+    ACTION ANSWER 202 "IPS-09-POST-MATCH"
+;
+
+DEFINE IPS "ex_ips_09_route"
+    CONDITION http.url is "/ex/ips/and"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_ips_10_deny"
+    CONDITION http.url is "/ex/ips/public/admin"
+    ACTION ANSWER 403 "IPS-10-SPECIFIC-DENY"
+;
+DEFINE IPS "ex_ips_10_general"
+    CONDITION http.url is "/ex/ips/public/admin"
+        http.url is in ex_ips_public
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_ips_11"
+    CONDITION http.url is "/ex/ips/body"
+        http.data["comment"] is "BLOCK-DEMO"
+    ACTION ANSWER 403 "IPS-11-BODY-DENY"
+;
+
+DEFINE IPS "ex_ips_12"
+    CONDITION http.url is "/ex/ips/forward"
+        http.method is HTTP.GET
+    ACTION tcp.redirect "127.0.0.1:32950"
+;

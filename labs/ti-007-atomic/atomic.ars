@@ -1,0 +1,121 @@
+// Isolated regression fixture for DCSSF-TI-007-ATOMIC-003.
+// Every URL and rule name is prefixed ATOMIC; this file is separate from DOC-002.
+
+DEFINE IPS "ATOMIC-ENABLE-TRIGGER"
+    CONDITION http.url is "/atomic/enable"
+    ACTION ANSWER 200 "ENABLE_TRIGGERED"
+;
+
+DEFINE IPS "ATOMIC-DISABLE-TRIGGER"
+    CONDITION http.url is "/atomic/disable"
+    ACTION ANSWER 200 "DISABLE_TRIGGERED"
+;
+
+DEFINE IPS "ATOMIC-SETVAR-TRIGGER"
+    CONDITION http.url is "/atomic/set-var"
+        EXISTS http.query["value"]
+    ACTION ANSWER 200 "SETVAR_TRIGGERED"
+;
+
+DEFINE IPS "ATOMIC-SNAPSHOT-SET-TRIGGER"
+    CONDITION http.url is "/atomic/snapshot/set"
+        EXISTS http.query["value"]
+    ACTION ANSWER 200 "SNAPSHOT_UPDATE_TRIGGERED"
+;
+
+DEFINE IPS "ATOMIC-UNKNOWN-ENABLE-TRIGGER"
+    CONDITION http.url is "/atomic/unknown/enable"
+    ACTION ANSWER 200 "UNKNOWN_ENABLE_TRIGGERED"
+;
+
+DEFINE IPS "ATOMIC-UNKNOWN-DISABLE-TRIGGER"
+    CONDITION http.url is "/atomic/unknown/disable"
+    ACTION ANSWER 200 "UNKNOWN_DISABLE_TRIGGERED"
+;
+
+// IDS modifications are asynchronous with respect to the request that reports
+// the observation. Each report marker is the verifier's completion barrier.
+DEFINE IDS "ATOMIC-ENABLE-IDS"
+    CONDITION obs.event is net.send
+        http.url is "/atomic/enable"
+    ACTION ENABLE IPS "ATOMIC-GATE"
+        REPORT atomic_enable { "ATOMIC_ENABLE_DONE" }
+;
+
+DEFINE IDS "ATOMIC-DISABLE-IDS"
+    CONDITION obs.event is net.send
+        http.url is "/atomic/disable"
+    ACTION DISABLE IPS "ATOMIC-GATE"
+        REPORT atomic_disable { "ATOMIC_DISABLE_DONE" }
+;
+
+DEFINE IDS "ATOMIC-SETVAR-IDS"
+    CONDITION obs.event is net.send
+        http.url is "/atomic/set-var"
+        EXISTS http.query["value"]
+    ACTION SET "ATOMIC-VAR-GATE" @ "answer_body" = http.query["value"]
+        REPORT atomic_setvar { "ATOMIC_SETVAR_DONE" }
+;
+
+DEFINE IDS "ATOMIC-SNAPSHOT-SET-IDS"
+    CONDITION obs.event is net.send
+        http.url is "/atomic/snapshot/set"
+        EXISTS http.query["value"]
+    ACTION SET "ATOMIC-SNAPSHOT-ROUTE" @ "backend" = http.query["value"]
+        REPORT atomic_snapshot_set { "ATOMIC_SNAPSHOT_SET_DONE" }
+;
+
+DEFINE IDS "ATOMIC-UNKNOWN-ENABLE-IDS"
+    CONDITION obs.event is net.send
+        http.url is "/atomic/unknown/enable"
+    ACTION ENABLE IPS "ATOMIC-NO-SUCH-IPS"
+        REPORT atomic_unknown_enable { "ATOMIC_UNKNOWN_ENABLE_DONE" }
+;
+
+DEFINE IDS "ATOMIC-UNKNOWN-DISABLE-IDS"
+    CONDITION obs.event is net.send
+        http.url is "/atomic/unknown/disable"
+    ACTION DISABLE IPS "ATOMIC-NO-SUCH-IPS"
+        REPORT atomic_unknown_disable { "ATOMIC_UNKNOWN_DISABLE_DONE" }
+;
+
+// The first matching IPS must answer. The second matching rule is a sentinel.
+DEFINE IPS "ATOMIC-GATE"
+    CONDITION http.url is "/atomic/gate"
+    ACTION ANSWER 403 "ATOMIC_GATE_ACTIVE"
+;
+
+DEFINE IPS "ATOMIC-GATE-FALLTHROUGH"
+    CONDITION http.url is "/atomic/gate"
+    ACTION ANSWER 200 "ATOMIC_GATE_FALLTHROUGH"
+;
+
+// Missing answer_body uses OLD; IDS later replaces that key with OLD or NEW.
+DEFINE IPS "ATOMIC-VAR-GATE"
+    CONDITION http.url is "/atomic/var"
+    ACTION ANSWER 200 answer_body = "OLD"
+;
+
+// TCP_REDIRECT VSTRING reads backend from this rule's copied ips_vars map.
+// With no initial map value, its default routes to backend OLD.
+DEFINE IPS "ATOMIC-SNAPSHOT-ROUTE"
+    CONDITION http.url is "/atomic/snapshot"
+    ACTION tcp.redirect backend = "127.0.0.1:32991"
+;
+
+// Fixed route used for per-request isolation and route oracle.
+DEFINE IPS "ATOMIC-ROUTE-OLD"
+    CONDITION http.url is "/atomic/route"
+    ACTION tcp.redirect "127.0.0.1:32991"
+;
+
+// First-match ordering regression: second rule must remain unreachable.
+DEFINE IPS "ATOMIC-FIRST-WINS-FIRST"
+    CONDITION http.url is "/atomic/first"
+    ACTION ANSWER 418 "ATOMIC_FIRST"
+;
+
+DEFINE IPS "ATOMIC-FIRST-WINS-SECOND"
+    CONDITION http.url is "/atomic/first"
+    ACTION ANSWER 200 "ATOMIC_SECOND"
+;

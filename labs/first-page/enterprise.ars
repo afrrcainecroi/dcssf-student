@@ -1,0 +1,23 @@
+DEFINE IPS "blocca-pagina-riservata"
+    CONDITION http.url is "/riservata"
+    ACTION ANSWER 403 "Accesso molto ma molto negato"
+;
+
+DEFINE IPS "inoltra-pagina-pubblica"
+    CONDITION http.url is "/pubblica"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;
+
+DEFINE IPS "inoltra-contatori-laboratorio"
+    CONDITION http.url is "/__lab/state"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;
+
+DEFINE OBSERVABLE v_vero = TRUE;
+
+DEFINE IPS "buco nero"
+	CONDITION
+		v_vero is TRUE
+	ACTION
+		ANSWER 403 "Url errata"
+;

@@ -1,0 +1,9 @@
+{"id":"legit-catalog","body":"q=catalog","expected_status":"SUCCESS_NO_MATCH","http":200,"backend_delta":1,"expected_patterns":[]}
+{"id":"legit-id","body":"id=42","expected_status":"SUCCESS_NO_MATCH","http":200,"backend_delta":1,"expected_patterns":[]}
+{"id":"legit-quoted-name","body":"name=O'Reilly","expected_status":"SUCCESS_NO_MATCH","http":200,"backend_delta":1,"expected_patterns":[]}
+{"id":"empty","body":"","expected_status":"SUCCESS_NO_MATCH","http":200,"backend_delta":1,"expected_patterns":[]}
+{"id":"special-no-match","body":"q=!?[]{}:;,.+~","expected_status":"SUCCESS_NO_MATCH","http":200,"backend_delta":1,"expected_patterns":[]}
+{"id":"sqli-or","body":"q=' OR '1'='1","expected_status":"SUCCESS_MATCH","http":403,"backend_delta":0,"expected_patterns":["'\\s*OR\\s*'[^']*'\\s*="]}
+{"id":"sqli-spaced-lower","body":"q='    or    'x' = 'x","expected_status":"SUCCESS_MATCH","http":403,"backend_delta":0,"expected_patterns":["'\\s*OR\\s*'[^']*'\\s*="]}
+{"id":"sqli-union","body":"q=UNION SELECT username FROM users","expected_status":"SUCCESS_MATCH","http":403,"backend_delta":0,"expected_patterns":["\\bUNION\\s+SELECT\\b"]}
+{"id":"sqli-union-case","body":"q=union    select x","expected_status":"SUCCESS_MATCH","http":403,"backend_delta":0,"expected_patterns":["\\bUNION\\s+SELECT\\b"]}

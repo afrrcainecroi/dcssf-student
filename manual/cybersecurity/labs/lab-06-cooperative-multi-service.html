@@ -1,0 +1,138 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LAB-06 · Cooperazione tra servizi · DCSSF</title><link rel="stylesheet" href="../assets/manual.css"><script defer src="../assets/manual.js"></script><meta name="author" content="Franco Arcieri"><meta name="description" content="Caso di studio: correlazione tra due servizi e protezione prospettiva in una singola istanza DCSSF."></head><body data-root=".."><header class="topbar"><button id="menu" class="mobile-menu" aria-label="Apri menu">☰</button><a class="brand" href="../index.html">DCSSF <span>Manuale</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…" aria-label="Cerca nel manuale"><button id="theme" type="button">Tema</button><button type="button" onclick="window.print()">Stampa</button></div><div id="search-results" class="search-results"></div></header><div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content"><div class="crumb">Manuale III · Laboratori · LAB-06</div>
+<h1>LAB-06 — Due servizi, una sequenza, una protezione successiva</h1>
+<p class="lead">Un portale di gestione ordini riceve l’avvio di una pratica da un servizio e la conferma da un secondo servizio. Il caso didattico chiede se il gateway possa riconoscere una sequenza sospetta che, presa richiesta per richiesta, sembra normale.</p>
+<p class="status">La coppia start/commit è una <strong>condizione costruita per questo laboratorio</strong>: non è un attacco universalmente riconosciuto e non dimostra che ogni workflow con questi endpoint sia malevolo. Due backend cooperano dietro una sola istanza DCSSF. Il caso non dimostra cooperazione fra istanze DCSSF distinte.</p>
+<h2>Applicazione e problema</h2><p><code>service-a</code> accetta <code>POST /flow/start</code> e ospita anche la risorsa protetta <code>POST /flow/protected</code>; <code>service-b</code> accetta <code>POST /flow/commit</code>. Nella fixture entrambi inoltrano richieste valide. Vogliamo riconoscere, per la stessa pratica, l’ordine start seguito da commit e limitare un successivo accesso alla risorsa protetta.</p>
+<p>Un controllo isolato vede solo un POST a un percorso consentito. Non sa che una seconda richiesta, verso un altro servizio, completa la sequenza. La correlazione aggiunge contesto tra osservazioni distinte. La misura di risposta è prospettiva: quando entrambe sono state osservate, la IDS registra lo stato; una richiesta protetta successiva può essere fermata. Le richieste start e commit già inoltrate non si possono annullare.</p>
+<h2>Architettura e flussi</h2><p>La fixture usa una sola istanza DCSSF. Il listener HTTP è <code>127.0.0.1:32681</code>; il servizio A ascolta su <code>127.0.0.1:32781</code> e il servizio B su <code>127.0.0.1:32782</code>. La correlazione avviene solo per Observation generate dalle richieste inoltrate attraverso il gateway.</p><figure class="diagram"><svg viewBox="0 0 980 310" role="img" aria-label="Client verso DCSSF singola istanza sulla porta 32681; IPS inoltra start e protected al servizio A sulla 32781 e commit al servizio B sulla 32782. Le Observation raggiungono IDS, che aggiorna il dictionary enterprise_quarantine. Una successiva richiesta protected consulta lo stato e riceve una risposta locale 403 oppure viene inoltrata al servizio A."><defs><marker id="lab06-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8z" fill="currentColor"/></marker><marker id="lab06-dash" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8z" fill="currentColor"/></marker></defs><rect class="box" x="22" y="116" width="145" height="68" rx="8"/><text x="94" y="144" text-anchor="middle">Client</text><text x="94" y="166" text-anchor="middle">POST + tx</text><rect class="box" x="240" y="94" width="205" height="112" rx="8"/><text x="342" y="124" text-anchor="middle">DCSSF · singola istanza</text><text x="342" y="148" text-anchor="middle">listener 127.0.0.1:32681</text><text x="342" y="174" text-anchor="middle">IPS inline · Observation</text><rect class="box" x="550" y="35" width="188" height="72" rx="8"/><text x="644" y="64" text-anchor="middle">Servizio A</text><text x="644" y="87" text-anchor="middle">127.0.0.1:32781</text><rect class="box" x="550" y="134" width="188" height="72" rx="8"/><text x="644" y="163" text-anchor="middle">Servizio B</text><text x="644" y="186" text-anchor="middle">127.0.0.1:32782</text><rect class="box" x="792" y="94" width="168" height="78" rx="8"/><text x="876" y="123" text-anchor="middle">Dictionary</text><text x="876" y="148" text-anchor="middle">enterprise_quarantine</text><rect class="box" x="272" y="248" width="148" height="48" rx="8"/><text x="346" y="278" text-anchor="middle">IDS correlazione</text><path class="arrow" marker-end="url(#lab06-arrow)" d="M167 150 H240"/><text x="196" y="137" text-anchor="middle">HTTP</text><path class="arrow" marker-end="url(#lab06-arrow)" d="M445 124 C490 124 495 70 550 70"/><text x="499" y="83" text-anchor="middle">IPS: start / protected</text><path class="arrow" marker-end="url(#lab06-arrow)" d="M445 173 H550"/><text x="498" y="162" text-anchor="middle">IPS: commit</text><path class="arrow" marker-end="url(#lab06-dash)" d="M342 206 V248"/><text x="354" y="231">Observation</text><path class="arrow" marker-end="url(#lab06-arrow)" d="M420 272 C600 272 700 222 830 172"/><text x="620" y="261" text-anchor="middle">IDS: SET per lo stesso tx</text><path class="arrow" marker-end="url(#lab06-arrow)" d="M792 132 C680 8 510 8 445 106"/><text x="621" y="25" text-anchor="middle">lettura IPS → 403 locale o forwarding</text></svg><figcaption>Il ramo IPS che risponde 403 termina nel gateway e non raggiunge il backend; quando la chiave non è quarantinata, IPS inoltra /flow/protected al servizio A. La linea tratteggiata indica le Observation inviate alla IDS; la IDS aggiorna lo stato condiviso e non blocca retroattivamente le richieste già inoltrate.</figcaption></figure>
+<p>I server Python sono processi sull’host loopback; DCSSF è avviato nel container in host networking. Le route IPS determinano quale servizio riceve ogni percorso. La policy ammette l’inoltro solo quando è presente <code>tx</code>; l’identificatore separa le sequenze, ma è fornito dal client e non prova identità o autorizzazione.</p>
+<h2>Le due regole fondamentali</h2><p><code>IDS_CORRELATE_START_COMMIT</code> è la parte di rilevamento: riconosce due Observation ordinate, lega esplicitamente la seconda alla prima tramite <code>tx</code>, poi scrive lo stato e un report. <code>IPS_DENY_QUARANTINED_TX</code> è la parte di risposta inline: consulta lo stesso stato su <code>/flow/protected</code> e nega con 403 quando la pratica risulta quarantinata. La prima regola non blocca; la seconda non ricostruisce la sequenza: le regole cooperano attraverso il dictionary.</p>
+<h3>Come leggere le clausole IDS</h3><ul><li><code>TIMEOUT 20</code>: limita a venti secondi la finestra in cui attendere il secondo evento.</li><li><code>CONDITION</code>: definisce l’evento iniziale: invio HTTP, metodo POST, percorso <code>/flow/start</code> e presenza della chiave. Così un’osservazione diversa non avvia questa correlazione.</li><li><code>VAR tx = http.query["tx"]</code>: cattura la chiave della pratica iniziale nello stato locale di questa correlazione. La cattura evita di assumere una sessione o un binding implicito.</li><li><code>NEXT</code>: attende un altro invio HTTP POST a <code>/flow/commit</code> e richiede che il suo <code>tx</code> sia uguale alla variabile catturata. La parità di chiave e l’ordine sono il criterio didattico di completamento.</li><li><code>SET enterprise_quarantine[tx] = TRUE</code>: rende disponibile ad IPS il risultato per quella chiave, così il controllo successivo può decidere inline.</li><li><code>REPORT … CAT …</code>: emette una prova leggibile con la chiave correlata. Il report è osservazione, non risposta sincrona al client.</li></ul>
+<h3>Come leggere la regola IPS</h3><ul><li><code>http.url is "/flow/protected"</code>: circoscrive la risposta alla risorsa protetta; non interferisce con start e commit.</li><li><code>enterprise_quarantine[http.query["tx"]] is TRUE</code>: legge la voce associata alla chiave di questa richiesta. Il valore viene dalla IDS precedente; IPS non deduce da sola la sequenza.</li><li><code>ANSWER 403 "IPS_QUARANTINED"</code>: chiude la richiesta inline con 403 quando entrambe le condizioni sono vere, prima del redirect verso service-a.</li></ul>
+<h2>Richieste intercalate e casi che non correlano</h2><p>Usa due chiavi per vedere perché il confronto esplicito conta:</p><pre><code>POST /flow/start?tx=mix-A
+POST /flow/start?tx=mix-B
+POST /flow/commit?tx=mix-A
+POST /flow/commit?tx=mix-B</code></pre><p>Il commit di A completa la sequenza A anche se B è intercalata; poi il commit di B completa B. I report devono riportare due chiavi distinte. Un commit con una chiave diversa non completa lo start pendente; un commit arrivato prima dello start non crea retroattivamente una sequenza. Se <code>tx</code> manca, le IPS <code>REQUIRE_TX</code> restituiscono 400 e la richiesta non viene inoltrata. Se la seconda Observation non arriva entro la finestra, non si ha questa correlazione. Questi esiti descrivono la regola e la fixture, non una classificazione universale del traffico.</p>
+<h2>Prove osservabili</h2><div class="table-wrap"><table><thead><tr><th>Richiesta o controllo</th><th>Risultato atteso dalla policy</th><th>Prova</th></tr></thead><tbody><tr><td>Start e commit con stessa chiave</td><td>Entrambe inoltrate; IDS completa la correlazione</td><td>Contatori / stato dei due backend e report <code>QUARANTINED_TX=mix-A</code></td></tr><tr><td>Start e commit con chiavi diverse</td><td>Nessuna correlazione incrociata</td><td>Nessun report per una chiave non corrispondente</td></tr><tr><td>Protected prima della correlazione</td><td>Inoltrata a service-a</td><td>HTTP e contatore backend incrementato</td></tr><tr><td>Protected dopo report per la stessa chiave</td><td>HTTP 403 locale; nessun forwarding</td><td>Contatore service-a invariato e risposta <code>IPS_QUARANTINED</code></td></tr><tr><td>Parametro tx assente su route controllata</td><td>HTTP 400 locale</td><td>Backend invariato</td></tr></tbody></table></div>
+<p>La verifica del laboratorio confronta risposta HTTP, report e contatori backend. Il report dimostra l’osservazione IDS; il 403 dimostra il blocco IPS; il mancato incremento dimostra che la richiesta protetta non è stata inoltrata. I due eventi originari restano nei backend. La sequenza di comandi e i limiti runtime sono nel <a href="dcssf-011-guided/index.html">percorso guidato DOC-011</a>.</p>
+<h2>Limiti del modello</h2><p>Questa è cooperazione tra due servizi dietro una sola istanza DCSSF, con stato usato da IDS e IPS nell’ambito della fixture. Non è cooperazione multiistanza DCSSF: non dimostra condivisione o coerenza dello stato fra più gateway. La chiave client non è identità attendibile; stato volatile, race tra Observation e richiesta IPS, e assenza di aggiornamento composto atomico restano limiti. L’applicazione deve mantenere autenticazione, autorizzazione e controlli di business.</p>
+<h2>Prepariamo e osserviamo l’esperimento</h2><p>Parti dalla radice della cartella <code>dcssf</code> copiata. Apri tre terminali. Nel primo avvia i backend; nel secondo avvia DCSSF, che resta in primo piano; il terzo serve per le richieste e per leggere i contatori.</p><h3>1. Avvio dei servizi e prova diretta</h3><pre><code>cd labs/dcssf-011-guided
+./start-services.sh</code></pre><p>Il comando avvia due processi Python: service-a e service-b. Il primo stampa che entrambi ascoltano su loopback alle porte 32781 e 32782. Prima di DCSSF, prova i backend direttamente: entrambi sono volutamente permissivi e registrano le richieste.</p><pre><code>curl -i -X POST -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:32781/flow/start?tx=direct-1'
+curl -i -X POST -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:32782/flow/commit?tx=direct-1'
+curl -sS -H 'X-Lab-Admin: local-lab-only' 'http://127.0.0.1:32781/__lab/state'
+curl -sS -H 'X-Lab-Admin: local-lab-only' 'http://127.0.0.1:32782/__lab/state'</code></pre><p>Le due risposte sono HTTP 200 e indicano il ruolo del servizio. Il contatore aumenta perché il backend ha ricevuto ogni richiesta. Queste chiamate dirette non attraversano DCSSF e quindi non verificano la policy.</p><h3>2. Avvio di DCSSF e traffico legittimo</h3><p>Nel secondo terminale, sempre dalla radice della distribuzione:</p><pre><code>cd labs/dcssf-011-guided
+./run-va.sh</code></pre><p>Il launcher controlla l’immagine, i file del laboratorio e le porte, quindi avvia una singola istanza DCSSF con mount del solo laboratorio. Il processo resta in foreground. Invia una richiesta parziale legittima attraverso il listener:</p><pre><code>curl -i -X POST -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:32681/flow/start?tx=normal-1'
+curl -i -X POST -H 'Content-Type: application/json' --data '{}' 'http://127.0.0.1:32681/flow/protected?tx=normal-1'</code></pre><p>La risposta al protected è inoltrata al servizio A e vale 200: non è stata osservata la coppia start/commit per <code>normal-1</code>. Il contatore di service-a aumenta per entrambe le richieste.</p><h3>3. Due pratiche intercalate e protezione successiva</h3><p>Invia gli eventi nel seguente ordine. Tutte le richieste passano da DCSSF: start va al servizio A, commit al servizio B.</p><pre><code>curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/start?tx=mix-A'
+curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/start?tx=mix-B'
+curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/commit?tx=mix-A'
+curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/commit?tx=mix-B'</code></pre><p>Le quattro risposte di backend sono 200. Attendi che la IDS produca entrambi i marker, poi visualizza il report:</p><pre><code>for i in {1..50}; do
+  grep -F 'QUARANTINED_TX=mix-A' run/reports/enterprise_ids_ips &amp;&amp; grep -F 'QUARANTINED_TX=mix-B' run/reports/enterprise_ids_ips &amp;&amp; break
+  sleep 0.1
+done
+cat run/reports/enterprise_ids_ips</code></pre><p>Ora leggi lo stato del servizio A, invia protected per A e rileggi lo stato:</p><pre><code>curl -sS -H 'X-Lab-Admin: local-lab-only' 'http://127.0.0.1:32781/__lab/state'
+curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/protected?tx=mix-A'
+curl -sS -H 'X-Lab-Admin: local-lab-only' 'http://127.0.0.1:32781/__lab/state'</code></pre><p>Il listener risponde HTTP 403 con <code>IPS_QUARANTINED</code>. Il contatore service-a deve rimanere invariato fra le due letture: questa è la prova che la richiesta protetta non è stata inoltrata. Il report prova la correlazione asincrona; da solo non prova il blocco inline.</p><h3>4. Sequenza incompleta</h3><p>Per un nuovo identificativo, invia start senza commit e poi protected:</p><pre><code>curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/start?tx=incomplete-1'
+curl -i -X POST --data '{}' 'http://127.0.0.1:32681/flow/protected?tx=incomplete-1'</code></pre><p>Il protected riceve 200 dal servizio A e il contatore aumenta. La IDS non ha osservato la seconda fase e non deve produrre <code>QUARANTINED_TX=incomplete-1</code>. Un 200 non prova una protezione: in questo caso conferma che la sequenza incompleta non attiva la regola di mitigazione.</p><h3>5. Cleanup</h3><p>Ferma il container dal terminale in primo piano con Ctrl+C oppure da un altro terminale:</p><pre><code>cd labs/dcssf-011-guided
+./stop-va.sh
+./stop-services.sh</code></pre><p>Leggi i report prima del cleanup se vuoi conservarli. I log e i report sono dati runtime sotto <code>run/</code>; lo script di packaging li esclude dalla copia studente, ma non cancella l’albero sorgente.</p><h2>Configurazione dei componenti</h2><p><a href="../../../labs/dcssf-011-guided/enterprise.conf"><code>enterprise.conf</code></a> seleziona <code>enterprise.ars</code>, carica il bootstrap <code>enterprise.scm</code>, scrive i report in <code>run/reports</code> e apre il listener locale sulla porta 32681 (con listener virtuale 32682). Il file <a href="../../../labs/dcssf-011-guided/enterprise.scm"><code>enterprise.scm</code></a> importa i moduli Guile già inclusi nell’immagine: non aggiunge una callback applicativa. <a href="../../../labs/dcssf-011-guided/enterprise.ars"><code>enterprise.ars</code></a> contiene le route, i controlli inline, il dictionary e la correlazione. I launcher avviano i backend, poi DCSSF; la verifica facoltativa <code>verify.py</code> confronta status, contatori e report. La spiegazione manuale e le richieste curl restano utilizzabili senza eseguire il verifier.</p><h2>Regole fondamentali prima del listato integrale</h2><p>La condizione start/commit è una convenzione di questo scenario, non un verdetto che la sequenza sia sempre malevola. La policy attua una quarantena dimostrativa, keyed by <code>tx</code>: qualunque client può scegliere un valore, quindi non sostituisce un’identità autenticata.</p><pre><code class="language-ars">define dictionary enterprise_quarantine = {};
+DEFINE IPS "IPS_DENY_QUARANTINED_TX"
+    CONDITION
+        http.url is "/flow/protected"
+        enterprise_quarantine[http.query["tx"]] is TRUE
+    ACTION ANSWER 403 "IPS_QUARANTINED"
+;
+DEFINE IDS "IDS_CORRELATE_START_COMMIT"
+    TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/start"
+        EXISTS http.query["tx"]
+    VAR
+        tx = http.query["tx"]
+    NEXT
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/commit"
+        http.query["tx"] is tx
+    ACTION
+        SET enterprise_quarantine[tx] = TRUE
+        REPORT enterprise_ids_ips { CAT { "QUARANTINED_TX=", tx } }
+;</code></pre><p><strong>Clausole IPS.</strong> Le condizioni URL e dictionary devono essere entrambe vere. L’ordine nel file mette prima le IPS di requisito, poi il deny quarantine e infine le route: per <code>/flow/protected</code> il deny risponde localmente prima del redirect. <code>ANSWER</code> chiude la richiesta corrente; se il dictionary non contiene TRUE, la route può inoltrarla ad A. <code>SET</code> in <code>/flow/reset</code> serve a rimuovere lo stato della singola chiave nella prova.</p><p><strong>Clausole IDS.</strong> <code>CONDITION</code> avvia un’istanza quando osserva POST start con tx. <code>VAR</code> cattura quel valore nell’istanza IDS. <code>NEXT</code> richiede un successivo POST commit con lo stesso tx: senza confronto esplicito, eventi intercalati di due pratiche potrebbero essere confusi. <code>TIMEOUT</code> limita l’attesa a 20 secondi. Dopo il match, <code>ACTION</code> scrive il dictionary e <code>REPORT</code> emette il marker. Il report e l’aggiornamento sono asincroni rispetto alla risposta HTTP.</p><section id="policy-cooperativa-completa"><h2>Policy completa della fixture</h2><p>Il listato seguente è il contenuto esistente di <a href="../../../labs/dcssf-011-guided/enterprise.ars">enterprise.ars</a>; non è stato modificato. La spiegazione precede il listato perché il codice è più utile dopo aver compreso il caso.</p><pre class="ars-policy"><code class="language-ars">// DCSSF-DOC-011A guided two-service workflow mitigation fixture.
+// Query transaction IDs partition detection state; they are NOT identities.
+define dictionary enterprise_quarantine = {};
+define urlset service_a_urls = { /flow/start };
+define urlset service_b_urls = { /flow/commit };
+
+// Require a transaction key for all workflow inputs; never infer user role from it.
+DEFINE IPS "REQUIRE_TX"
+    CONDITION
+        http.url is in service_a_urls
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+DEFINE IPS "REQUIRE_TX_B"
+    CONDITION
+        http.url is in service_b_urls
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+
+// A completed hostile sequence affects only subsequent protected requests.
+DEFINE IPS "REQUIRE_TX_PROTECTED"
+    CONDITION http.url is "/flow/protected"
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+DEFINE IPS "IPS_DENY_QUARANTINED_TX"
+    CONDITION
+        http.url is "/flow/protected"
+        enterprise_quarantine[http.query["tx"]] is TRUE
+    ACTION ANSWER 403 "IPS_QUARANTINED"
+;
+DEFINE IPS "IPS_RESET_TX"
+    CONDITION http.url is "/flow/reset"
+        EXISTS http.query["tx"]
+    ACTION SET enterprise_quarantine[http.query["tx"]] = FALSE
+        ANSWER 200 "TX_RESET"
+;
+
+// Initial IPS protection and forwarding to two distinct cooperating services.
+DEFINE IPS "ROUTE_SERVICE_A"
+    CONDITION http.url is in service_a_urls
+        EXISTS http.query["tx"]
+    ACTION tcp.redirect "127.0.0.1:32781"
+;
+DEFINE IPS "ROUTE_SERVICE_B"
+    CONDITION http.url is in service_b_urls
+        EXISTS http.query["tx"]
+    ACTION tcp.redirect "127.0.0.1:32782"
+;
+DEFINE IPS "ROUTE_PROTECTED"
+    CONDITION http.url is "/flow/protected"
+        EXISTS http.query["tx"]
+    ACTION tcp.redirect "127.0.0.1:32781"
+;
+
+// IDS: two ordered, distinct HTTP sends with the same explicit query transaction key.
+// VAR belongs to this IDS instance; matching the key is explicit and mandatory.
+DEFINE IDS "IDS_CORRELATE_START_COMMIT"
+    TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/start"
+        EXISTS http.query["tx"]
+    VAR
+        tx = http.query["tx"]
+    NEXT
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/commit"
+        http.query["tx"] is tx
+    ACTION
+        SET enterprise_quarantine[tx] = TRUE
+        REPORT enterprise_ids_ips { CAT { "QUARANTINED_TX=", tx } }
+;
+</code></pre></section>
+<nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

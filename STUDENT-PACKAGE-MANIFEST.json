@@ -1,0 +1,1442 @@
+{
+  "format": 1,
+  "created_utc": "2026-12-18T18:02:56.297204+00:00",
+  "source_root": "dcssf-consolidamento-work/",
+  "included_file_count": 283,
+  "included_bytes": 2668827,
+  "inclusion_policy": "three manuals, synthetic lab fixtures, public policies, required services and user-facing scripts",
+  "excluded_policy": [
+    "all run/ and logs/ directories at any depth",
+    "waf/internal-report/",
+    "docs/instructor/ and solution answer keys",
+    "internal qualification suites, rules harnesses, and build tools",
+    "local caches, environments, and Git metadata"
+  ],
+  "excluded": [
+    {
+      "path": "owasp_core.hdb",
+      "reason": "unqualified opaque experimental database"
+    },
+    {
+      "path": "waf/va_dev_bash_history",
+      "reason": "operator shell history"
+    }
+  ],
+  "included": [
+    {
+      "path": "LICENSE",
+      "size_bytes": 1071,
+      "sha256": "f4ba92ecf97776817b332f3397ee87a8295ae19b3f128dbfdbdc43b30d881ba6"
+    },
+    {
+      "path": "DISTRIBUTION.md",
+      "size_bytes": 1544,
+      "sha256": "857eb84c12ef43f0ff07bc7e0ef88b772f052a5a46c7cdb84c0490b12111feae"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 431,
+      "sha256": "b9db6719041de35ed85fcfc11ed635718ddd0968adc8354d1c87cb91de1c3c82"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 2750,
+      "sha256": "2b918aeae1207aa0298dc9a0ba90463111363cfbe823445cfc026cba4dee215a"
+    },
+    {
+      "path": "LANGUAGE-V2-CONFORMANCE.md",
+      "size_bytes": 6402,
+      "sha256": "db5147653c2ccc6630175ce6d019f47f8169e6fb39123bdad036915fdba1766d"
+    },
+    {
+      "path": "labs/doc002/run-va.sh",
+      "size_bytes": 3255,
+      "sha256": "260055649f2450d6563c4dc6fe150b45728c54ed5b0a037dd07faeb413ba49dd"
+    },
+    {
+      "path": "labs/doc002/stop-va.sh",
+      "size_bytes": 443,
+      "sha256": "70054de598ec8b1fca97c8214d265d4fa7ea1c31ca09626a62b19f34d77c0dea"
+    },
+    {
+      "path": "labs/doc002/stop-lab.sh",
+      "size_bytes": 466,
+      "sha256": "4874c36e1b76d26a304565759661f2cb6c9646ef3d2b9c520e11fe1e399afcc7"
+    },
+    {
+      "path": "labs/doc002/start-lab.sh",
+      "size_bytes": 633,
+      "sha256": "e3588b8d40b7c195dd99142894e86513f57e1ddbb97bff73ba8783b2d3faece5"
+    },
+    {
+      "path": "labs/doc002/README.md",
+      "size_bytes": 3219,
+      "sha256": "4d38616d67ef6280f52c824ed8f5dc32a90c283303c4237f0dd318befa30c273"
+    },
+    {
+      "path": "labs/doc002/server/org_app.py",
+      "size_bytes": 4157,
+      "sha256": "fce85c74e2f78616487d5760617dd79d271a22d8d6c8864530ffdccf2c175eb2"
+    },
+    {
+      "path": "labs/doc002/health/starter.ars",
+      "size_bytes": 160,
+      "sha256": "1992c04a0040bcd1eda0180bd0927044ff8c1eb455d6ae343db4c753e1c290dc"
+    },
+    {
+      "path": "labs/doc002/health/starter.scm",
+      "size_bytes": 111,
+      "sha256": "a76cf61dccf306a48eacfb1ce2eabbd8aad8eaa6c0f4db21082f7f59b9ba9375"
+    },
+    {
+      "path": "labs/doc002/health/lab.conf",
+      "size_bytes": 970,
+      "sha256": "4921b3b64a029b9983d55520e6bd64264bbd94de255837fa0f0f202b3f029c82"
+    },
+    {
+      "path": "labs/doc002/health/README.md",
+      "size_bytes": 672,
+      "sha256": "95857838fb653004834254a61e8ef4710400a482a57dda9d78b1cf28085393e8"
+    },
+    {
+      "path": "labs/doc002/tools/check_ars_static.py",
+      "size_bytes": 5381,
+      "sha256": "2dd127f1d15d64687b16c633cf5bce323b49fe354fc75c5aaeea70371b97e756"
+    },
+    {
+      "path": "labs/doc002/tools/profiles.json",
+      "size_bytes": 6548,
+      "sha256": "feebc32086e54b98e9c7f4ec0b9d733ccb8dbee611efd76232333fda83b672e0"
+    },
+    {
+      "path": "labs/doc002/tools/labctl.py",
+      "size_bytes": 3756,
+      "sha256": "076788e5b08923c98b905c0ac034a1c91599248fff47f73d53ac3c04abe08eec"
+    },
+    {
+      "path": "labs/doc002/tools/verify.py",
+      "size_bytes": 24270,
+      "sha256": "06fa335fe33190fd7968ef1d02e652f2bc3106976966854b1e1b2392e30c6979"
+    },
+    {
+      "path": "labs/doc002/tools/prepare_config.py",
+      "size_bytes": 1613,
+      "sha256": "a9947d67b2a3a34a32ab93260eee668dc30c33641fbc5d36ab38654d3032576c"
+    },
+    {
+      "path": "labs/doc002/tools/attack.py",
+      "size_bytes": 1773,
+      "sha256": "e4846979482357985fb81798ac0e46830389cdf27717cc6ef43d8d7460702fd8"
+    },
+    {
+      "path": "labs/doc002/finance/starter.ars",
+      "size_bytes": 160,
+      "sha256": "1992c04a0040bcd1eda0180bd0927044ff8c1eb455d6ae343db4c753e1c290dc"
+    },
+    {
+      "path": "labs/doc002/finance/starter.scm",
+      "size_bytes": 111,
+      "sha256": "a76cf61dccf306a48eacfb1ce2eabbd8aad8eaa6c0f4db21082f7f59b9ba9375"
+    },
+    {
+      "path": "labs/doc002/finance/lab.conf",
+      "size_bytes": 970,
+      "sha256": "d645a10193b6d02862abde4c2c4772b5c8f2e7952f2e65bd29736d93a36d5537"
+    },
+    {
+      "path": "labs/doc002/finance/README.md",
+      "size_bytes": 791,
+      "sha256": "e5e092fcdfc7475f38b4305025a7151620dfae2936a6feadf99095e44cb6aa30"
+    },
+    {
+      "path": "labs/doc002/cybersecurity/starter.ars",
+      "size_bytes": 160,
+      "sha256": "1992c04a0040bcd1eda0180bd0927044ff8c1eb455d6ae343db4c753e1c290dc"
+    },
+    {
+      "path": "labs/doc002/cybersecurity/starter.scm",
+      "size_bytes": 111,
+      "sha256": "a76cf61dccf306a48eacfb1ce2eabbd8aad8eaa6c0f4db21082f7f59b9ba9375"
+    },
+    {
+      "path": "labs/doc002/cybersecurity/README.md",
+      "size_bytes": 699,
+      "sha256": "4d23931c5c20c901aea2e7e53633bb921eab881494724c098b38059d6f6f36af"
+    },
+    {
+      "path": "labs/doc002/supplychain/starter.ars",
+      "size_bytes": 160,
+      "sha256": "1992c04a0040bcd1eda0180bd0927044ff8c1eb455d6ae343db4c753e1c290dc"
+    },
+    {
+      "path": "labs/doc002/supplychain/starter.scm",
+      "size_bytes": 111,
+      "sha256": "a76cf61dccf306a48eacfb1ce2eabbd8aad8eaa6c0f4db21082f7f59b9ba9375"
+    },
+    {
+      "path": "labs/doc002/supplychain/lab.conf",
+      "size_bytes": 970,
+      "sha256": "c6e0c8c349996eede9ee495136232c88d394c2e5fec5082ed23e1cebb9d21518"
+    },
+    {
+      "path": "labs/doc002/supplychain/README.md",
+      "size_bytes": 1040,
+      "sha256": "e92ea535de5e458eeaa98073aec7f149c5f513285138ab8ff4ec678b22f79d10"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/run-va.sh",
+      "size_bytes": 2782,
+      "sha256": "8f91c0775f820a58fc23dc4f632be313b030c931c98601ce5a41ebb72f08f6b8"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/stop-services.sh",
+      "size_bytes": 261,
+      "sha256": "384951ff5a706772a761021b77169693f1a84af49e0f8e8922fbf9a8048bee29"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/stop-va.sh",
+      "size_bytes": 200,
+      "sha256": "3bf55d07fb18bab92ecbc46762d5b00f605dbf63aad2ee9d17cac01f30103fd8"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/enterprise.scm",
+      "size_bytes": 231,
+      "sha256": "ddccb497762e6ddf28439924059cf05d7bc64fcd6d2c74bd1c2a6aa42e6bd313"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/README.md",
+      "size_bytes": 1926,
+      "sha256": "615da12a0edbddfd3c555297df7f15b946b9ac125c98e822d29c5f6a0ce05295"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/start-services.sh",
+      "size_bytes": 924,
+      "sha256": "679a28c7bd65bff00ed4ed01c15f2226bba26364d0b00bb8ead01c824906fbb7"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/server/app.py",
+      "size_bytes": 1895,
+      "sha256": "67137fc1c2f51a7538726504d5629ed9e15965063168a29a60d9a88710d43f1d"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/config/baseline.conf",
+      "size_bytes": 842,
+      "sha256": "31a77b7ce649a7d1c6eaabab91804f4d6d9cc50960b94296cdc34bd9a5ae7988"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/config/protected.conf",
+      "size_bytes": 843,
+      "sha256": "320c8bc9c9d0ad51637c13c838745b89c20e296e61668640e253c974bcdd71ca"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/attacks/simulate.py",
+      "size_bytes": 1026,
+      "sha256": "eab95aa8d2b8d30afde0b1e4611746354a48024d5b5af808c8c444595ae9505e"
+    },
+    {
+      "path": "labs/lab-02-auth-abuse/policies/baseline.ars",
+      "size_bytes": 173,
+      "sha256": "e5677ec6aa103cea8eba04a6cf5ccbd39a096eb5ac2b85161c53893c9cd8abeb"
+    },
+    {
+      "path": "labs/ti-007-atomic/start-backends.sh",
+      "size_bytes": 1254,
+      "sha256": "abf11d604e5e8615a5080fc0f129e7519d8f4ed7ebdd79534b47a9a4dafbdd24"
+    },
+    {
+      "path": "labs/ti-007-atomic/run-va.sh",
+      "size_bytes": 2443,
+      "sha256": "79f0181cba1009175f198b3d88749498f495e03592fd19ab0ba3ddfef24b311d"
+    },
+    {
+      "path": "labs/ti-007-atomic/stop-va.sh",
+      "size_bytes": 534,
+      "sha256": "b754f100edfb382c4729b9cd76acae9ef6acbccca52af69976a3af4c6f695042"
+    },
+    {
+      "path": "labs/ti-007-atomic/atomic.ars",
+      "size_bytes": 3896,
+      "sha256": "4657991a02ee5ea6ecd81f4b0f4d1c34c84c99c222aa60b33ffb367486bf6351"
+    },
+    {
+      "path": "labs/ti-007-atomic/atomic.conf",
+      "size_bytes": 827,
+      "sha256": "c592852622a1cea9f6dfdcd61443362971017b3843ecbf10882f69f7988b79d1"
+    },
+    {
+      "path": "labs/ti-007-atomic/start-lab.sh",
+      "size_bytes": 329,
+      "sha256": "7e8bc3cd3bb03b5d1f7dbdb3bb7f0427c362c7d35c30a532da0274e9aea3c714"
+    },
+    {
+      "path": "labs/ti-007-atomic/backend.py",
+      "size_bytes": 3452,
+      "sha256": "67a24f9957582545f67e9652584817df19b242e8653fa01598d30968a9a93d6d"
+    },
+    {
+      "path": "labs/ti-007-atomic/atomic.scm",
+      "size_bytes": 765,
+      "sha256": "6d967e753e5cdcbe13f385f19fb0cb08a60942790215f5536fa9e561b75ad451"
+    },
+    {
+      "path": "labs/ti-007-atomic/README.md",
+      "size_bytes": 2894,
+      "sha256": "73deb7a44deab30b50ef10a6597bf96ee9483bd19db11cd84a01d0c3ab094bca"
+    },
+    {
+      "path": "labs/ti-007-atomic/stop-backends.sh",
+      "size_bytes": 818,
+      "sha256": "a36c83d193906629bd8428fb979de6cf20340b77e26ab536ae8df64189c93a84"
+    },
+    {
+      "path": "labs/ti-007-atomic/verify.py",
+      "size_bytes": 11197,
+      "sha256": "2ec84b1af3d12e18ba6bccf8ec8723a46781885a38aeef553d40d1b231f6401e"
+    },
+    {
+      "path": "labs/sqli-hyperscan/check-ports.sh",
+      "size_bytes": 539,
+      "sha256": "649a2e4e45de134e17bd6b8579ad35ba1da4e13dd4e2a377b758ae2942c28158"
+    },
+    {
+      "path": "labs/sqli-hyperscan/lab.scm",
+      "size_bytes": 6887,
+      "sha256": "f84ab577e6291624f6009d64f379a2eaa17d7772848c2bacb373d6808adc7bb8"
+    },
+    {
+      "path": "labs/sqli-hyperscan/server.py",
+      "size_bytes": 2247,
+      "sha256": "579c1e2805d9967a03c9baee578ff0497ef00aa8d86261e8f0c5627a1d2a2b47"
+    },
+    {
+      "path": "labs/sqli-hyperscan/run-va.sh",
+      "size_bytes": 2001,
+      "sha256": "add903140f1e87a9d6756497c159d04453ebca2651823e8a3259ee8f09f3d185"
+    },
+    {
+      "path": "labs/sqli-hyperscan/stop-services.sh",
+      "size_bytes": 844,
+      "sha256": "595496b0b06e7788fb1b718242477de8cf4ffff0a5939d8fd05e266a75d4edb9"
+    },
+    {
+      "path": "labs/sqli-hyperscan/lab.ars",
+      "size_bytes": 3745,
+      "sha256": "7f2e22af074ffe68a86b65890d3b5b43da41b2186bd0673f9886a450a8f46bdc"
+    },
+    {
+      "path": "labs/sqli-hyperscan/stop-va.sh",
+      "size_bytes": 566,
+      "sha256": "330b14b826589415f00490e80f0e63a72b910b3052152e08edaf062fb98faf6a"
+    },
+    {
+      "path": "labs/sqli-hyperscan/observe.sh",
+      "size_bytes": 130,
+      "sha256": "70312fa79f4043f9635b484b960fc01f7d5e49a4416b32b5d30916d672c2aa7c"
+    },
+    {
+      "path": "labs/sqli-hyperscan/lab.conf",
+      "size_bytes": 987,
+      "sha256": "6f23acdfe2a4de47b27ef61c516c1806a818aa81243b226763bd91189e052211"
+    },
+    {
+      "path": "labs/sqli-hyperscan/README.md",
+      "size_bytes": 3666,
+      "sha256": "59af1d355a1d5df6c55f85eb672206105c535e226f29bad0d83733f04c09bfe2"
+    },
+    {
+      "path": "labs/sqli-hyperscan/start-services.sh",
+      "size_bytes": 1015,
+      "sha256": "d7cd176450e377846745eda3dfb4eb684752fad1fc6601979d6a41c36064c415"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/teaching.hdb",
+      "size_bytes": 22232,
+      "sha256": "b16c4fcb14b1309fc8c522411bf02c2b8d1d86ed33c1e269335341c06e66a524"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/teaching-v2.hdb",
+      "size_bytes": 26440,
+      "sha256": "72f64d5078d1f7d1c7cad1f362d503f29983c6af0931e03d87748d4572e74146"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/pattern-manifest-v2.json",
+      "size_bytes": 467,
+      "sha256": "f3564cee5d3cbd5fc5e436c3d7ef33ba01a0776e3dfe5ef7b95b014bcf8b20b4"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/qualify-http.sh",
+      "size_bytes": 5628,
+      "sha256": "53619cc5960ab3dfdd5e5f61b472c9d3bdf5576d5a8d07d79e367452a72aa8fa"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/patterns.txt",
+      "size_bytes": 205,
+      "sha256": "60beaa67ce32496d9b2d147336d42649a97b1ec8c9a3c207605db9de1615fd02"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/qualify-profiles.py",
+      "size_bytes": 27188,
+      "sha256": "5251d87b5c7d80d54a34cff579c408ffcd4ec67938454cf6bb3587f633bb1e04"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/cases.jsonl",
+      "size_bytes": 1301,
+      "sha256": "da0396d3d2f2935a8599c69ddacd6fa75ca757ce9c75adb80a7a7f168f01c298"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/README.md",
+      "size_bytes": 2975,
+      "sha256": "6d9784f02ba547b902c21b2c8cac4b715d7cbc18ca67d7eac11e1b8055e4a6b7"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/build-databases.py",
+      "size_bytes": 2573,
+      "sha256": "aaf62027ff6ccd08bf520477a4c8310118c571913859a4b3ea78f7195741196e"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/run-va-operator.sh",
+      "size_bytes": 2228,
+      "sha256": "0ba869aa8d1e1f093046e430cde86b58c42b7583a4c690cb6953f5cffca93294"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/pattern-manifest.json",
+      "size_bytes": 419,
+      "sha256": "fe5ae68304a591f6ad366e985a0e244154fad5fa82007157695f8167c950d4ab"
+    },
+    {
+      "path": "labs/sqli-hyperscan/regression-v1/tools/compile-hdb.cpp",
+      "size_bytes": 2222,
+      "sha256": "47d3531085f2fb5a6cb6a1a8b19b8b2b3416baab35818a4208202a463062d40d"
+    },
+    {
+      "path": "labs/dcssf-011-guided/run-va.sh",
+      "size_bytes": 4129,
+      "sha256": "c630b964e18b412a88c01638271b48223035568d140dcc30722893d32b418e86"
+    },
+    {
+      "path": "labs/dcssf-011-guided/stop-services.sh",
+      "size_bytes": 324,
+      "sha256": "952a321e38013c1c686a261a374d98eb4b6887da2b4418459d6d5be9f67db783"
+    },
+    {
+      "path": "labs/dcssf-011-guided/stop-va.sh",
+      "size_bytes": 544,
+      "sha256": "6248335767b8c5b0073dc368bbea3334793f2b95e2f543512f082f82ba1ec5ad"
+    },
+    {
+      "path": "labs/dcssf-011-guided/enterprise.scm",
+      "size_bytes": 231,
+      "sha256": "ddccb497762e6ddf28439924059cf05d7bc64fcd6d2c74bd1c2a6aa42e6bd313"
+    },
+    {
+      "path": "labs/dcssf-011-guided/enterprise.ars",
+      "size_bytes": 2479,
+      "sha256": "49f79d3be95c24395c0c27e9f2335a3be676de12b85696f5ed6d9f6f78e6c59c"
+    },
+    {
+      "path": "labs/dcssf-011-guided/enterprise.conf",
+      "size_bytes": 903,
+      "sha256": "2255c01079758efb684dc49fae0224c952acb6398942f74cf0124ba0a0551ded"
+    },
+    {
+      "path": "labs/dcssf-011-guided/README.md",
+      "size_bytes": 5909,
+      "sha256": "3c4e952dcda48d4fcd214e4bec62e7d7216838c4dbd50127e0d87715aaf65f97"
+    },
+    {
+      "path": "labs/dcssf-011-guided/start-services.sh",
+      "size_bytes": 1196,
+      "sha256": "6eb82b751e7a02ec8ddfe7b321e9aea420d3f86af2791d6a7a27cd84bc621d41"
+    },
+    {
+      "path": "labs/dcssf-011-guided/verify.py",
+      "size_bytes": 7192,
+      "sha256": "d7c85b8fc057cd54944d07a7b858e3aaa7f6c6752cf3f185439d3e5ac9d25a26"
+    },
+    {
+      "path": "labs/lab-07-threat-intelligence/prepare.py",
+      "size_bytes": 1365,
+      "sha256": "9cc3d6df81a96124b4ed0ae7298be03ef6630f54cbb16b330b154453497e220a"
+    },
+    {
+      "path": "labs/lab-07-threat-intelligence/README.md",
+      "size_bytes": 1135,
+      "sha256": "9d316d1eced4a2bbd1f6d7bb60f44185b18ab162f5cfc9740854fd621a8698f2"
+    },
+    {
+      "path": "labs/lab-07-threat-intelligence/fixtures/README.md",
+      "size_bytes": 184,
+      "sha256": "9fa170dcd271c66710d63a499e061fd92f44d9a65a01c352aff483f2d62b90a0"
+    },
+    {
+      "path": "labs/lab-07-threat-intelligence/fixtures/kev-valid.json",
+      "size_bytes": 453,
+      "sha256": "e96dcbc7fc3008f81bf9f1eba27d5fe0136a1dede78100ffbbc2725f29e80a4f"
+    },
+    {
+      "path": "labs/ars-examples/catalog.json",
+      "size_bytes": 114740,
+      "sha256": "ce4ff73d55ac844a6d67d76286948a26d97fe664bcec7cbb74541038f6847337"
+    },
+    {
+      "path": "labs/ars-examples/empty.scm",
+      "size_bytes": 128,
+      "sha256": "85ff387dfe3a991ddadca0cc60c201b29c4829c563cc049fda88e318689bf330"
+    },
+    {
+      "path": "labs/ars-examples/run_suite.py",
+      "size_bytes": 33120,
+      "sha256": "dbd15c8720c536d7a1c0c8b1104109b431746567b44a4a0eb1779e93cdb26ee5"
+    },
+    {
+      "path": "labs/ars-examples/backend.py",
+      "size_bytes": 3245,
+      "sha256": "b543c743330918b59d0fb510a4d9bc7038a3207745023b59aa932c65291001ab"
+    },
+    {
+      "path": "labs/ars-examples/README.md",
+      "size_bytes": 5310,
+      "sha256": "08cf8d1d9758a7b01a9b87ad270746e56fd1b90a3f7d3f23bfcf7e0dce464ee9"
+    },
+    {
+      "path": "labs/ars-examples/ips/examples.ars",
+      "size_bytes": 2357,
+      "sha256": "da925c1447c5d5af535981d809ac745194ab7923d25424914b0fe41b453fdc28"
+    },
+    {
+      "path": "labs/ars-examples/ips/examples.conf",
+      "size_bytes": 913,
+      "sha256": "aaf4858ca0b3d3d7f87c26accbd748138c1a41ddb9f1dfb456438ed42b171d4c"
+    },
+    {
+      "path": "labs/ars-examples/tools/guided.py",
+      "size_bytes": 30614,
+      "sha256": "054600912248dc348ec6d6e63e206209066c6a15d9a9a9042ea780392d87d7c7"
+    },
+    {
+      "path": "labs/ars-examples/tools/render_manual.py",
+      "size_bytes": 44529,
+      "sha256": "856c4fa38541f0969537f27a91387bb50fb8867b8682e00b07d0f357eaee73d7"
+    },
+    {
+      "path": "labs/ars-examples/tools/check_catalog.py",
+      "size_bytes": 9369,
+      "sha256": "00f0e21765c1f35bb47e74f00a95c8bc1a1b87583e3f6a015483af974d15b3e6"
+    },
+    {
+      "path": "labs/ars-examples/dictionary/examples.ars",
+      "size_bytes": 2869,
+      "sha256": "a15fce21db40c9ed2c6e0d740eed6762b6ffcc0d3f02f7e905e00464d619a93c"
+    },
+    {
+      "path": "labs/ars-examples/dictionary/examples.conf",
+      "size_bytes": 913,
+      "sha256": "48caa0567a905b6a26c9f49dc4bf796c6a8042d211ce6547eea32c14f41cfc5d"
+    },
+    {
+      "path": "labs/ars-examples/urlset/examples.ars",
+      "size_bytes": 1676,
+      "sha256": "4c5a0dee417e9f729a7994301c6307499294498a36fc56564c8bc01c75de7b74"
+    },
+    {
+      "path": "labs/ars-examples/urlset/examples.conf",
+      "size_bytes": 913,
+      "sha256": "0a640d2a4f59fd4aeb99a377b0ffcb0c9c1ae2be18d7db4885d86f20cff82e48"
+    },
+    {
+      "path": "labs/ars-examples/operators/examples.ars",
+      "size_bytes": 5338,
+      "sha256": "a7d2c49af4fc89d109d8c2391208ad6346a3918a7afd74cc72d3821be9d19bd5"
+    },
+    {
+      "path": "labs/ars-examples/operators/examples.conf",
+      "size_bytes": 913,
+      "sha256": "d03904df48fc86783dfc6142ad925dc66964b2517f55bc87c4af2d6c2ef3f854"
+    },
+    {
+      "path": "labs/ars-examples/cooperation/examples.ars",
+      "size_bytes": 4902,
+      "sha256": "7651f4df31e52942bfb0cc51808486fe56e155298519a0fcac4acfe67941800f"
+    },
+    {
+      "path": "labs/ars-examples/cooperation/examples.conf",
+      "size_bytes": 913,
+      "sha256": "19eb2d3d3ed28fa3b9864ff3d8bd6df4c77744ab22f961d9e3e29090a6dfb8db"
+    },
+    {
+      "path": "labs/ars-examples/set-ip/examples.ars",
+      "size_bytes": 3475,
+      "sha256": "bc5bb5f60fbf43fdba5ac2bf91f9c3d2c5aebc6273f642217b94d6cd2eebb852"
+    },
+    {
+      "path": "labs/ars-examples/set-ip/examples.conf",
+      "size_bytes": 913,
+      "sha256": "a08a0feb7a1fa8d91c1c1ce2804e5180a1d671e619f1cdb1b7a7fa9657fc6695"
+    },
+    {
+      "path": "labs/ars-examples/ids/examples.ars",
+      "size_bytes": 3094,
+      "sha256": "82085d6ca84fe8b343f8bc20f73a8a844e3e7e3ea84e397d03ec710ce5ccbb4e"
+    },
+    {
+      "path": "labs/ars-examples/ids/examples.conf",
+      "size_bytes": 913,
+      "sha256": "a103a4bb09b3e2611edf04fecf4873793df3814ba8db394cdebdd00740307fc1"
+    },
+    {
+      "path": "labs/first-page/check-ports.sh",
+      "size_bytes": 720,
+      "sha256": "41b64e06e1f26ed9fb2b42a7f28933d343b15660ca0959c735b4d55ce1404623"
+    },
+    {
+      "path": "labs/first-page/start-backend.sh",
+      "size_bytes": 712,
+      "sha256": "36797007d2ca1b7cb977f710cf730453cea6b461b1417a08d7e094d9a8c4ce7e"
+    },
+    {
+      "path": "labs/first-page/server.py",
+      "size_bytes": 2153,
+      "sha256": "54aef7f67373d74a2e8972bb1a5a10af26af31b0baff368f33152f1bd2fea243"
+    },
+    {
+      "path": "labs/first-page/start-dcssf.sh",
+      "size_bytes": 2428,
+      "sha256": "fa01f93ab1f7474761618cffb25a3227c5e3d8644ebf908a8c0138d87e99afc7"
+    },
+    {
+      "path": "labs/first-page/enterprise.scm",
+      "size_bytes": 334,
+      "sha256": "017511db33eb1064b9d12cd81f9eb007556f0e3bf4a5f2ecc39499849bad441b"
+    },
+    {
+      "path": "labs/first-page/stop-dcssf.sh",
+      "size_bytes": 471,
+      "sha256": "44ef1f91d018c1e835e9a8c2a9b413ea104c555fcaec14b0df5e0f0d4c65320f"
+    },
+    {
+      "path": "labs/first-page/enterprise.ars",
+      "size_bytes": 503,
+      "sha256": "fceb14b7b7059379033806804e8052eecac960f86f711ad3b692543144d9df65"
+    },
+    {
+      "path": "labs/first-page/enterprise.conf",
+      "size_bytes": 997,
+      "sha256": "e87579a82db137a0f4ee974e141d42a7548a90d7e128a49be0c1266f39a828bc"
+    },
+    {
+      "path": "labs/first-page/README.md",
+      "size_bytes": 2080,
+      "sha256": "9892d272294163665114ee7415bc0bd908eddfdc68d1746b0e70b310f55ef290"
+    },
+    {
+      "path": "labs/ti-008-first-slice/correlation-cases.json",
+      "size_bytes": 2840,
+      "sha256": "d980a7eb12e374c68033899cdb447638447117faf97b4ab4d0281575f9c8f4bd"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/run-va.sh",
+      "size_bytes": 2779,
+      "sha256": "65bd018a6123b25b7a32ef4fd905ecf3e4ffcb33493e7672d3a183011b0604fb"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/stop-services.sh",
+      "size_bytes": 261,
+      "sha256": "384951ff5a706772a761021b77169693f1a84af49e0f8e8922fbf9a8048bee29"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/stop-va.sh",
+      "size_bytes": 194,
+      "sha256": "461854b8470416cca7b49602811cbceeb43b5842e5ac34ddc653e7f3f4db12c9"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/enterprise.scm",
+      "size_bytes": 35,
+      "sha256": "b13db62ae19b7c153b3001c5079aef5e0a14ac486a177c62aae66ddff7ec7859"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/README.md",
+      "size_bytes": 1613,
+      "sha256": "a476b7430ff3b21320a9e634fe75f61da83ec57aea6c31f42d9eb828ec8912ef"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/start-services.sh",
+      "size_bytes": 924,
+      "sha256": "9300782f4bc9459f5c36cfcab340646209b61489fe0b8c6af310245300e62d14"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/server/app.py",
+      "size_bytes": 2205,
+      "sha256": "47eb1e29f4b1ccce76f1bce7f9ba0e67676b262fe84c77a8204f69069df79dc4"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/config/baseline.conf",
+      "size_bytes": 842,
+      "sha256": "b620c2ae2d854214fa70df104ceccdca5216736e2385df0a5846ff3fe00162f3"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/config/protected.conf",
+      "size_bytes": 843,
+      "sha256": "5371c9c6f20ec4583c7df60a9045d1f5e6a25d000b66d62703ad7d7af6376199"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/attacks/simulate.py",
+      "size_bytes": 1351,
+      "sha256": "550ee7e1e1cbd7e1f7943536c070225ff196caad4fa62ad2831f9b81e3c81042"
+    },
+    {
+      "path": "labs/lab-01-enterprise-api-waf/policies/baseline.ars",
+      "size_bytes": 160,
+      "sha256": "ee59027ae7e5692565133953bde41521c6027e77facab45e372ece85b32051cc"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/ti008.ars",
+      "size_bytes": 6077,
+      "sha256": "37ecc0e7fba5d56e83c9963a8764233f5e06161f7a7155f402241e623e1945d8"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/start-backends.sh",
+      "size_bytes": 705,
+      "sha256": "07fe564e11426c67295baf2743519c53bd20a2cdd6e602f4720eff98b35cb891"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/run-va.sh",
+      "size_bytes": 1876,
+      "sha256": "e864762abde36e7920ac87693f29ebd9d89e4963e2f938e4fbd84ae61116986e"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/ti008.conf",
+      "size_bytes": 817,
+      "sha256": "f145aa5b775f3dbeb131340751dd5d00fe8a1cfa61cb84d66ab62811104a3c6d"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/stop-va.sh",
+      "size_bytes": 194,
+      "sha256": "5b574ff6ea9a4adbff8e509f235831c2a87d6d0046a2417f31bc42c4121f95e9"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/backend.py",
+      "size_bytes": 1691,
+      "sha256": "feb9bda4f86bd65075b9fa3f19f22e67713416c25caf9f995942fe992190a8fb"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/README.md",
+      "size_bytes": 4744,
+      "sha256": "31f02c7f123291cb677ca58d9e56110e2924883bf101cfaa5e8b81aa29559b7e"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/ti008.scm",
+      "size_bytes": 109,
+      "sha256": "a462b133d774c87f2db6189d26c59ea6c8737bb04f94050e48f5815b459cc9ff"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/stop-backends.sh",
+      "size_bytes": 903,
+      "sha256": "150e84f38d4f3151a18f681789d35e7fd90dba748f3411054adc2305bd665dd0"
+    },
+    {
+      "path": "labs/ti-008-dictionary-slice/verify.py",
+      "size_bytes": 6096,
+      "sha256": "1bcf958fab6fc658f5183cc10e7be0bd13b3bf227d6b181755cb71f19a16a551"
+    },
+    {
+      "path": "labs/ti-008-011/bootstrap-contract.scm",
+      "size_bytes": 3397,
+      "sha256": "a56ffefeb321b9085e0b224119efd62dce7ef395a171079a22d0f3fa96b426f7"
+    },
+    {
+      "path": "labs/ti-008-011/bootstrap-contract-test.scm",
+      "size_bytes": 2417,
+      "sha256": "fa0d07aaab93ea74e8aedd656c8fcb74b18197e1e1476bfea900c23219964315"
+    },
+    {
+      "path": "servers/server2.py",
+      "size_bytes": 2480,
+      "sha256": "98aeb3f2d802599456f8673b7df917b971b5a49e03cb14f77d9333abb1908b07"
+    },
+    {
+      "path": "servers/server1.py",
+      "size_bytes": 2623,
+      "sha256": "5ac375bf5bd2295f8968c1d923bceeec9fb2f56e7499212519f92e07635cd3eb"
+    },
+    {
+      "path": "waf/internal.conf",
+      "size_bytes": 984,
+      "sha256": "59209b63b1c7a762d85586d51907d15fd1f5ff2e8a1eb0894e547eb24f18a8fa"
+    },
+    {
+      "path": "waf/answer404.html",
+      "size_bytes": 16,
+      "sha256": "f95a8bb1dc83ec55b834b660f5016e5877fcc2874bdbe84e62265777c401aaa6"
+    },
+    {
+      "path": "waf/internal.ars",
+      "size_bytes": 50874,
+      "sha256": "27fc795c63dd09e15a92d316a1826e59e20a24ca0be88f836e928c4944bc5450"
+    },
+    {
+      "path": "waf/internal.scm",
+      "size_bytes": 4921,
+      "sha256": "9af18fe6449d166b6ba111f8b57b5598e1d7c7a7ee8736151e0c2f4bc32502a1"
+    },
+    {
+      "path": "waf/baseline/cyber.scm",
+      "size_bytes": 2426,
+      "sha256": "f5c2988f9d253f73249014e2f5f80038e05ab05f77625c42be05c48d1963e566"
+    },
+    {
+      "path": "waf/baseline/cyber.ars",
+      "size_bytes": 3461,
+      "sha256": "387a3c3a4732c08cc57342da2a040e85d1346801a0b12fc0ead936eb71a8ba34"
+    },
+    {
+      "path": "waf/baseline/cyber.conf",
+      "size_bytes": 975,
+      "sha256": "48a7d8a20bb0ebbaecbfca8850e3decc6ed813da97e3660430fe39eb6c9b7215"
+    },
+    {
+      "path": "waf/hyperscan/fixture.scm",
+      "size_bytes": 4437,
+      "sha256": "c7206c8150dc699f1d6c88bb57ca2bd69b63ec0d02b400398fabfb79d22a9114"
+    },
+    {
+      "path": "waf/hyperscan/corrupt.hdb",
+      "size_bytes": 59,
+      "sha256": "74a326284a2cc10e82c1b9f486670dcad98a252f770250943e1c52c9b20ad173"
+    },
+    {
+      "path": "waf/hyperscan/benchmark.scm",
+      "size_bytes": 7067,
+      "sha256": "021f1289e82acedfb273a68be95489da5041ae37050ecd40f51e3ccfa4bb9dcb"
+    },
+    {
+      "path": "waf/hyperscan/README.md",
+      "size_bytes": 5999,
+      "sha256": "49302e32add05bdbee82e1e4aafd155c92ced71d3bb21bcb7747c1e868211f70"
+    },
+    {
+      "path": "waf/hyperscan/.mountpoint",
+      "size_bytes": 72,
+      "sha256": "be299664b0bb67c520f0d12cd14236c44daffd69342c4dee72324006f9b04974"
+    },
+    {
+      "path": "scripts/python-env.sh",
+      "size_bytes": 348,
+      "sha256": "89291a6a73ce537a4e73c5d62cbb2a7f8533263f3eab23ac24cd92fbf9c9e147"
+    },
+    {
+      "path": "scripts/pull-runtime-image.sh",
+      "size_bytes": 265,
+      "sha256": "b4c751615b9d77135de539dc21cf04ba04f4f405d8675737fad0ff27a308faf6"
+    },
+    {
+      "path": "scripts/setup-python.sh",
+      "size_bytes": 784,
+      "sha256": "c691eade73d24f5e878765f873154ba73044fdf5a23aa231dffcefdd4ff18887"
+    },
+    {
+      "path": "scripts/run-ips-ids-mitigation.sh",
+      "size_bytes": 2333,
+      "sha256": "e3d19c851aed96ee392e53dd0da3d8f5aff95ceaf2d5ff8fffb120545acb05e8"
+    },
+    {
+      "path": "scripts/stop-servers.sh",
+      "size_bytes": 277,
+      "sha256": "f7bb24ade263442f12fd6d45967013fc488219ee94a695619556084623c7a6a5"
+    },
+    {
+      "path": "scripts/check-runtime-image.sh",
+      "size_bytes": 526,
+      "sha256": "cfc63d3161b5a7db55b69fc1cd62616492bba09536919a56d77499806fac7afe"
+    },
+    {
+      "path": "scripts/start-servers.sh",
+      "size_bytes": 771,
+      "sha256": "ea859ac239e38605ea138fcbba5ab3ea37b34b41e8220ed8db9f7c43186ef0eb"
+    },
+    {
+      "path": "scripts/check-python.sh",
+      "size_bytes": 845,
+      "sha256": "0ec01e0c5cc8ff505e53fd8b79c52110bf9f6da1b1ec69785d2066446d54a087"
+    },
+    {
+      "path": "scripts/create-student-image.sh",
+      "size_bytes": 8239,
+      "sha256": "f885dbcd032db60016201e98204ec41bcbbfdb98bf01b2c77f352283e5b03573"
+    },
+    {
+      "path": "scripts/start-waf.sh",
+      "size_bytes": 1045,
+      "sha256": "288d69aae946494c5ab9b58bc28b0f12065bb5d557ff19dd7a8c6f7daefaa242"
+    },
+    {
+      "path": "scripts/run-http-parity.sh",
+      "size_bytes": 4315,
+      "sha256": "0cc869914394c8a5dede9daa98284558abac06e953b70a131f5b96e868f9d7a8"
+    },
+    {
+      "path": "scripts/diagnose-environment.sh",
+      "size_bytes": 5060,
+      "sha256": "f883e0a1fbc4474ca6c98a404b930e22bd3626616eff3fa9d2ce44003fcdbaf4"
+    },
+    {
+      "path": "scripts/report-wait.sh",
+      "size_bytes": 3133,
+      "sha256": "ffd73d88da42b87aeabc9a72b3dcf266064306161ab9d359b0840d4606128a3b"
+    },
+    {
+      "path": "scripts/verify-student-image.sh",
+      "size_bytes": 5859,
+      "sha256": "43cb54ddb7070e0b888efd8baf22c9a4b643ebdb6dfd2edd1523460385d39073"
+    },
+    {
+      "path": "scripts/load-runtime-image.sh",
+      "size_bytes": 521,
+      "sha256": "827b999d9063828e3ff075336ff9bc18f226b6694cb8f37825ac6967ad3650b1"
+    },
+    {
+      "path": "scripts/stop-waf.sh",
+      "size_bytes": 148,
+      "sha256": "91726b3d82e8c513f352abbe8af71921ec6dee757b3b511011cbbdfffd00bc08"
+    },
+    {
+      "path": "manual/index.html",
+      "size_bytes": 2077,
+      "sha256": "b763e24a1b7ee1710e178c8020c30a901f999d6fa03698733597ea723423ebef"
+    },
+    {
+      "path": "manual/README.md",
+      "size_bytes": 664,
+      "sha256": "5937ec7c2bd071778e8667de02773fb1b01542c7853c7568c4780f5cc01e4542"
+    },
+    {
+      "path": "manual/development/index.html",
+      "size_bytes": 1867,
+      "sha256": "f834c321b524ab564296e08125fd0154d796b490a1c2414cb56ac3be6e5c8681"
+    },
+    {
+      "path": "manual/development/README.md",
+      "size_bytes": 232,
+      "sha256": "9163f49c9ad35ce0504482edfaa1f0f585aec10196be6baf0965c7bfe63d6fe6"
+    },
+    {
+      "path": "manual/development/assets/manual.css",
+      "size_bytes": 8426,
+      "sha256": "58096163643f12a3b247a06b499b84d52cbff1573fa248a5ec2b0a8c2756e849"
+    },
+    {
+      "path": "manual/development/assets/search-index.js",
+      "size_bytes": 980,
+      "sha256": "a50e8cc6c13098922644d82f8f943d79726846f26812ac9ba94041b6ea65ddec"
+    },
+    {
+      "path": "manual/development/assets/manual.js",
+      "size_bytes": 4159,
+      "sha256": "554ad9af4f5ad8a220dac53f5e5b50c933d4f259b0b63c63323f42f8e6549852"
+    },
+    {
+      "path": "manual/development/assets/navigation-data.js",
+      "size_bytes": 118,
+      "sha256": "84a9bb6d77a878db555073f437203b1a16975796d33ae19b0aca671d06444693"
+    },
+    {
+      "path": "manual/development/assets/build-search-index.py",
+      "size_bytes": 2176,
+      "sha256": "1ed3e6627d94de266897fe6b7c9d2906debf93329656b81baaba3229d0e29119"
+    },
+    {
+      "path": "manual/development/assets/grammar-data.js",
+      "size_bytes": 11867,
+      "sha256": "403c43726fd34ed725048ef109fad001c2fe5a05c4888297389d1b3eeea0e660"
+    },
+    {
+      "path": "manual/development/assets/workflow-diagrams.js",
+      "size_bytes": 330,
+      "sha256": "6b475a4923a6813a0da99f972c168c95a5a7efa1a9c0391db1f17967b57aeb05"
+    },
+    {
+      "path": "manual/development/assets/navigation.json",
+      "size_bytes": 145,
+      "sha256": "16512f556c985fbf847afd43b8399371188b550af97fd230b6e65ed096cd2790"
+    },
+    {
+      "path": "manual/development/assets/grammar-explorer.js",
+      "size_bytes": 2136,
+      "sha256": "70ec9ef279ee27461927f9a6e50d3f89d42b10d91920e7bd5412ddebaf4c0adb"
+    },
+    {
+      "path": "manual/cybersecurity/autore.html",
+      "size_bytes": 2895,
+      "sha256": "0cc76ddbf39183f8876cf512ff71f0090a495c13b7bc6faf8e7a9c105ed699d3"
+    },
+    {
+      "path": "manual/cybersecurity/index.html",
+      "size_bytes": 12163,
+      "sha256": "b1a857eb4d0aa51167865ec781c37863eade6d75d5e06712232581ba498fed65"
+    },
+    {
+      "path": "manual/cybersecurity/README.md",
+      "size_bytes": 810,
+      "sha256": "1327117c50953c73a5794ba33dc6850a21defcc3215efbe90cbdc3ee178d73e0"
+    },
+    {
+      "path": "manual/cybersecurity/labs/finance.html",
+      "size_bytes": 9648,
+      "sha256": "dd33137630bfda7fd10088fe25ddcdee88761dd97cab1a90e50cfb9ea940c0d1"
+    },
+    {
+      "path": "manual/cybersecurity/labs/cybersecurity.html",
+      "size_bytes": 7178,
+      "sha256": "54176b3d366f0ac0684dbd5a120b05fe69eed0a4cafcef708b15729effed20ac"
+    },
+    {
+      "path": "manual/cybersecurity/labs/health.html",
+      "size_bytes": 10446,
+      "sha256": "8e79c951aee899268ade4e9ec124c22a6466cc419d63775193365313e4ccb7ee"
+    },
+    {
+      "path": "manual/cybersecurity/labs/enterprise-attack-defense.html",
+      "size_bytes": 5777,
+      "sha256": "fae982702603ea8a09794cadbac34fc0831f321883145a0d6a31c16e0d9d02d2"
+    },
+    {
+      "path": "manual/cybersecurity/labs/lab-06-cooperative-multi-service.html",
+      "size_bytes": 22063,
+      "sha256": "ac402983065c419623b1348dbc64934c3914b0da44bda32452c8973fffbba11e"
+    },
+    {
+      "path": "manual/cybersecurity/labs/integrated.html",
+      "size_bytes": 5011,
+      "sha256": "1d8c365907c5dfaedef5f4e89da0e319d4a36b3723f67345a78c08d84251d585"
+    },
+    {
+      "path": "manual/cybersecurity/labs/sqli-patterns.html",
+      "size_bytes": 11830,
+      "sha256": "238389f753e29bfa67e15ad85a3d14fba3c7521ae3b8ad7ef7ce59a75e81b39a"
+    },
+    {
+      "path": "manual/cybersecurity/labs/workflows.html",
+      "size_bytes": 12328,
+      "sha256": "7d04de6645589c9114fea8f9707dd4a4f87688f7f2b52252ce51eefc8a6c8b1b"
+    },
+    {
+      "path": "manual/cybersecurity/labs/index.html",
+      "size_bytes": 4342,
+      "sha256": "e39dbc5d733dcb05ea4ead5004f1342a213a7ce1d567148082b46cb88015dbcb"
+    },
+    {
+      "path": "manual/cybersecurity/labs/ips.html",
+      "size_bytes": 6735,
+      "sha256": "53f9d79a022f600b7c805b79c9064908bd22ca411deb88b24d1d0fe62d42f878"
+    },
+    {
+      "path": "manual/cybersecurity/labs/supplychain.html",
+      "size_bytes": 20065,
+      "sha256": "4777dd06ecdd8c3f29915ab83346a37516f00c6d78d621554f3cfb9373783b85"
+    },
+    {
+      "path": "manual/cybersecurity/labs/ids.html",
+      "size_bytes": 5276,
+      "sha256": "9974e1f3f43ec32e32dd29aff5e1f6a5c2da7c110c6ea758a9f57c807950fd04"
+    },
+    {
+      "path": "manual/cybersecurity/labs/lab-02-auth-abuse/index.html",
+      "size_bytes": 9186,
+      "sha256": "b445aab1dd287a7ef10c424ee7ebc98e00c9dc4cdc18a05fd6417e0759e685b0"
+    },
+    {
+      "path": "manual/cybersecurity/labs/dcssf-011-guided/index.html",
+      "size_bytes": 15681,
+      "sha256": "622c8fe17a8f4c74b9bf974f206122e9301ab41fd5f296a062fbfb427882e614"
+    },
+    {
+      "path": "manual/cybersecurity/labs/dcssf-011-guided/README.md",
+      "size_bytes": 3053,
+      "sha256": "8e4b5642e8ff7a0692244ab0c6ccdc684abc6a7adb508e4e96a37f3b12acbe64"
+    },
+    {
+      "path": "manual/cybersecurity/labs/lab-07-threat-intelligence/index.html",
+      "size_bytes": 9338,
+      "sha256": "41b3c7bc165dc50bfa4ec8ddc697087340820fdb793534ba46d77ec7df1a34ac"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/index.html",
+      "size_bytes": 7733,
+      "sha256": "ceebc3e9bc8b14d27a238a1f757ea08903387b53bb25fbbdd6d5051ea6d0bea5"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/dictionary.html",
+      "size_bytes": 92166,
+      "sha256": "19bc66dec85851bbdee57fc3fcaf060009275220358a752f077d46bc044e3535"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/urlset.html",
+      "size_bytes": 66046,
+      "sha256": "996eade649a86d2cd87ae256874517bbcc68365692ddb11be2ddf4a3ec4437f2"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/cooperation.html",
+      "size_bytes": 121359,
+      "sha256": "1e4ba367778caa9754b5bbaa22ff7d76845bda1dc4543765621b2d5cbad69f40"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/qualification.html",
+      "size_bytes": 23540,
+      "sha256": "0b08988177268fce0cf1a9cacdb395644ff3ff3062effebbee3975a2e571dcb1"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/set-ip.html",
+      "size_bytes": 106995,
+      "sha256": "5e1fb0530f925d5d8ef3d3f02e33aa587b8e10293905248f7bff9f8db1c4e85c"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/index.html",
+      "size_bytes": 3390,
+      "sha256": "264fe6aae0eeaad58db9895a4220986211ebb878e8ed3087a69482e619183f11"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/ips.html",
+      "size_bytes": 99459,
+      "sha256": "84b6c6a96d69bc3be7c5ecd53b56b2d3ce538b9467320155379f33a1b0ed4aa8"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/operators.html",
+      "size_bytes": 113809,
+      "sha256": "e9072825e2205358cbdb5232c855c3defcc19ea2bde8e24550465e7a0e3a71c2"
+    },
+    {
+      "path": "manual/cybersecurity/labs/first-page/ars-examples/ids.html",
+      "size_bytes": 98096,
+      "sha256": "2c914aa5ad5a6b7f46a8f452075088905255bb602794e8a4acf7c2430c78ef40"
+    },
+    {
+      "path": "manual/cybersecurity/labs/lab-01-enterprise-api-waf/index.html",
+      "size_bytes": 12419,
+      "sha256": "cad24a1094cba32f05006441dad86b8c623c6c8c7ec7ff594b91aa99505ab6df"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/hyperscan-operations.html",
+      "size_bytes": 9728,
+      "sha256": "682d2a57dd7ee46ffb091ffdd6f9483f2fca763ae89cded0efe5c228c3b0acc8"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/operations.html",
+      "size_bytes": 4712,
+      "sha256": "71e2ed168170ce8e9038792c32d36823a13c2b1f9f12dd7604a1f986ec914863"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/architecture.html",
+      "size_bytes": 4131,
+      "sha256": "3f12cae6ee25b60fe25be118c20d28c1163941e03362e022a5a9b05b16371b60"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/encoding-http.html",
+      "size_bytes": 5709,
+      "sha256": "c1d5e184fd8736db6723bb2f6c5cb07561535ed4385eeb6271cd6a71324e3772"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/configure-dcssf.html",
+      "size_bytes": 16874,
+      "sha256": "27e1fe7fac89fd170b8e422626777f5f544430309be8de0f155bddfca871fc5d"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/owasp-crs.html",
+      "size_bytes": 3533,
+      "sha256": "b10cd290c6cf9d715f1dfdf652eca7033fbc11f0df021e24bcf4a958a761435b"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/traffic-actions.html",
+      "size_bytes": 3453,
+      "sha256": "1dd3ccc44c82291f7ef4021effe5c29d7904bad2e9e6e38977603bca3880726b"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/threat-intelligence.html",
+      "size_bytes": 3509,
+      "sha256": "389497ec36f204f17b92701ed7e15e6cbcc60af5ee8e15b0b642954287e4722c"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/enterprise-configuration.html",
+      "size_bytes": 15377,
+      "sha256": "44bc1ca30656f413437780459220cb3c0643d52dd4cc1f333b8d12df51c20861"
+    },
+    {
+      "path": "manual/cybersecurity/chapters/waf-ips.html",
+      "size_bytes": 3899,
+      "sha256": "27d3b736cb66f55102cb0a39728b3ed2bff69f29ab7ee84653cf6518805438cc"
+    },
+    {
+      "path": "manual/cybersecurity/assets/manual.css",
+      "size_bytes": 12304,
+      "sha256": "d6ad906c5f6f8650921077995e1f000e577c09e6fb1ace954aab1189da8c1ac0"
+    },
+    {
+      "path": "manual/cybersecurity/assets/search-index.js",
+      "size_bytes": 685951,
+      "sha256": "254740c50b9ff5343cd7547fef0b57e617f1e8c431dde0cc6647ada3e0a55a14"
+    },
+    {
+      "path": "manual/cybersecurity/assets/manual.js",
+      "size_bytes": 7814,
+      "sha256": "dc9f9448f1f2b9ad357c64177b7243176f92cc6393840fd375074a5790b306e2"
+    },
+    {
+      "path": "manual/cybersecurity/assets/navigation-data.js",
+      "size_bytes": 3226,
+      "sha256": "de76312e5b85e557a68ee3400ce12ac040c3ec46943b00a2aa048a8d97bc3ba9"
+    },
+    {
+      "path": "manual/cybersecurity/assets/build-search-index.py",
+      "size_bytes": 2230,
+      "sha256": "238b0f155bb5a07d5a6df2c063152d3c4686cb468f168587e0e6821f62cc5cb8"
+    },
+    {
+      "path": "manual/cybersecurity/assets/grammar-data.js",
+      "size_bytes": 11870,
+      "sha256": "b6f4a2604af4e62817f02e0c0fa6c8488f236ade707ae5939f590d9ab5546ade"
+    },
+    {
+      "path": "manual/cybersecurity/assets/workflow-diagrams.js",
+      "size_bytes": 330,
+      "sha256": "6b475a4923a6813a0da99f972c168c95a5a7efa1a9c0391db1f17967b57aeb05"
+    },
+    {
+      "path": "manual/cybersecurity/assets/navigation.json",
+      "size_bytes": 4788,
+      "sha256": "b8e4c159794fa03c815e5588c95dd827cbf3d6f751efa796bdf2b39545413309"
+    },
+    {
+      "path": "manual/cybersecurity/assets/grammar-explorer.js",
+      "size_bytes": 2136,
+      "sha256": "70ec9ef279ee27461927f9a6e50d3f89d42b10d91920e7bd5412ddebaf4c0adb"
+    },
+    {
+      "path": "manual/cybersecurity/tutorials/preparation.html",
+      "size_bytes": 3478,
+      "sha256": "4be1d49f9d4ae7ec10c1631e92291be657d91c4ea81f2f1263e4fc00fd34c64e"
+    },
+    {
+      "path": "manual/cybersecurity/tutorials/final-challenges.html",
+      "size_bytes": 5190,
+      "sha256": "5716b77cf21f35d2a0cb172d96c245399be6ca35b55099675b3a0a9f63438029"
+    },
+    {
+      "path": "manual/cybersecurity/tutorials/authoring.html",
+      "size_bytes": 2544,
+      "sha256": "a4c4419ad07fe68bafb0c9bb1b67cc739e2be2eaa4ad9f836e5a8c42d4bf8bfb"
+    },
+    {
+      "path": "manual/cybersecurity/tutorials/security-design.html",
+      "size_bytes": 5106,
+      "sha256": "25cec1c586002a7797bf45fb074e02363f34b28b94eb0a57f97b81e47a34f3d0"
+    },
+    {
+      "path": "manual/cybersecurity/tutorials/learning-path.html",
+      "size_bytes": 3898,
+      "sha256": "f19aa81cb426883c0fbf22216fbedabf20471dbd35476c3f3edb0a0489ac330b"
+    },
+    {
+      "path": "manual/reference/capabilities.html",
+      "size_bytes": 4146,
+      "sha256": "670b5e749ce62f60609df4c6a5e9679f204da21a7c8a480a59a7c4c8163e5a6e"
+    },
+    {
+      "path": "manual/reference/guile-mtfa.html",
+      "size_bytes": 3826,
+      "sha256": "bc13e0f87bd183d383a676d2d82290ca0051e2c31cbc8e250d7f08f12231f44c"
+    },
+    {
+      "path": "manual/reference/observables.html",
+      "size_bytes": 2855,
+      "sha256": "00ddb4a2b2980cfe05388ab1b557bebdbf30ee56ba8788273a3b584375c1a350"
+    },
+    {
+      "path": "manual/reference/api-availability.html",
+      "size_bytes": 2368,
+      "sha256": "e29daf390bf147ff7cd277025297aa451007a36d6081fbc75f7cb5145e853fea"
+    },
+    {
+      "path": "manual/reference/programming.html",
+      "size_bytes": 4243,
+      "sha256": "489a9ed3103bff228d8cea36887adfabaa50316e04e30969c19bc4de193f54fc"
+    },
+    {
+      "path": "manual/reference/typed-values.html",
+      "size_bytes": 4368,
+      "sha256": "60b804b05b7371738b8976e518d4098963211afb841699283c9a000f9f7bef94"
+    },
+    {
+      "path": "manual/reference/ipset.html",
+      "size_bytes": 2299,
+      "sha256": "48efb991dd942c497631b27fb0e654a0727b6f4416d9bd6136c5cd4bbd63529e"
+    },
+    {
+      "path": "manual/reference/actions.html",
+      "size_bytes": 4620,
+      "sha256": "1431a9803b22c1f54c5c718caf910f258df97ab3fa7ffa923ee201d503e466f2"
+    },
+    {
+      "path": "manual/reference/grammar-explorer.html",
+      "size_bytes": 5678,
+      "sha256": "99e7c64418c4f0be32d23b89f97f07ff9369f7dbb5065b81768eda53ebed6bfd"
+    },
+    {
+      "path": "manual/reference/configuration.html",
+      "size_bytes": 6310,
+      "sha256": "0c9d1d3ecedcdd40a00a379c92c78f1a7350deb12c38d051ab55f66aa778588c"
+    },
+    {
+      "path": "manual/reference/index.html",
+      "size_bytes": 2901,
+      "sha256": "fbe3f3790a98bed345bad52483d4914e745ee833f89d4fb06ff5c13c8b2d16fc"
+    },
+    {
+      "path": "manual/reference/README.md",
+      "size_bytes": 275,
+      "sha256": "e2a1cb0259e39dc98f7ec0cd8990d2328d9d9894d126ce5d7d9cb8e3db64271e"
+    },
+    {
+      "path": "manual/reference/config-diagnostics.html",
+      "size_bytes": 3903,
+      "sha256": "b2b7d0e56493ba39c0e6c1133f96356ac295eb1f269e1f7de07b9e4b31f418a4"
+    },
+    {
+      "path": "manual/reference/assets/manual.css",
+      "size_bytes": 8426,
+      "sha256": "58096163643f12a3b247a06b499b84d52cbff1573fa248a5ec2b0a8c2756e849"
+    },
+    {
+      "path": "manual/reference/assets/search-index.js",
+      "size_bytes": 41912,
+      "sha256": "6ecf628217e71a41f3449edf3751a1e45bbe00de0395d52b6518d643aebfbed8"
+    },
+    {
+      "path": "manual/reference/assets/manual.js",
+      "size_bytes": 4159,
+      "sha256": "554ad9af4f5ad8a220dac53f5e5b50c933d4f259b0b63c63323f42f8e6549852"
+    },
+    {
+      "path": "manual/reference/assets/navigation-data.js",
+      "size_bytes": 1162,
+      "sha256": "81eedc5bc4072c566fb74361f84d22a9b9b5c634a8e4c16d73b5389b1d43e48d"
+    },
+    {
+      "path": "manual/reference/assets/build-search-index.py",
+      "size_bytes": 2925,
+      "sha256": "96bae7718095c97c115748179eaf0d0151e445c6710ec1d49f11363f819634eb"
+    },
+    {
+      "path": "manual/reference/assets/grammar-data.js",
+      "size_bytes": 11847,
+      "sha256": "ce28e40e5a654de454d6f3c2d8cd132772b69544a3680e1d3a8372a620d9493f"
+    },
+    {
+      "path": "manual/reference/assets/workflow-diagrams.js",
+      "size_bytes": 330,
+      "sha256": "6b475a4923a6813a0da99f972c168c95a5a7efa1a9c0391db1f17967b57aeb05"
+    },
+    {
+      "path": "manual/reference/assets/navigation.json",
+      "size_bytes": 1649,
+      "sha256": "93f981426896902a5dce7913e59a3b1e748df2d31939e0d87e4a98c9206f71dd"
+    },
+    {
+      "path": "manual/reference/assets/grammar-explorer.js",
+      "size_bytes": 2136,
+      "sha256": "70ec9ef279ee27461927f9a6e50d3f89d42b10d91920e7bd5412ddebaf4c0adb"
+    },
+    {
+      "path": "manual/reference/mtfa/DATABASE-AI.md",
+      "size_bytes": 909,
+      "sha256": "c2eb9c8375fbacc04037de985441f21f63c6b9f5c3e4aedf7650b22d183e5b37"
+    },
+    {
+      "path": "manual/reference/mtfa/NETWORKING-REST.md",
+      "size_bytes": 2017,
+      "sha256": "ef40f7956e9ed417fbb7f246e5adf18b3e859d33cddb42f709b874ab90d27414"
+    },
+    {
+      "path": "manual/reference/mtfa/DCSSF-INTEGRATION.md",
+      "size_bytes": 1473,
+      "sha256": "dee439b7365537359eeebda411716617c0a5c36b204abf411943d8e5d2e60dff"
+    },
+    {
+      "path": "manual/reference/mtfa/NATIVE-CAPABILITIES-ROADMAP.md",
+      "size_bytes": 3228,
+      "sha256": "67eb65890642cd023cd4cd131f86cf7b4a348c64bb3b166274c28c6153b5c784"
+    },
+    {
+      "path": "manual/reference/mtfa/ARCHITECTURE.md",
+      "size_bytes": 1703,
+      "sha256": "49e6c0f2d1f4fd4fef564b3cf19b60da9c8e168427908299381bc3fc43232f5d"
+    },
+    {
+      "path": "manual/reference/mtfa/DATA-STRUCTURES.md",
+      "size_bytes": 1138,
+      "sha256": "8ee9257689fa7dc14c3d1142682b76aee2a06419c36ec58d315e86531faf1c86"
+    },
+    {
+      "path": "manual/reference/mtfa/NATIVE-BINDINGS.md",
+      "size_bytes": 2033,
+      "sha256": "a807b0d9bf046f99e8e5697620089ad7d9129a92ce5dd208ec0e6f20ae233f95"
+    },
+    {
+      "path": "manual/reference/mtfa/FSM.md",
+      "size_bytes": 1555,
+      "sha256": "ff664786e3b6d6a1d5e7e95a3d8bf4a29d043fe70df69bc7d3e102bf722c0bf9"
+    },
+    {
+      "path": "manual/reference/mtfa/MODULES.md",
+      "size_bytes": 2171,
+      "sha256": "ba01367be41f7aac046feaf3490a331f9b7db80be1277878debeecbd7b3b19bc"
+    },
+    {
+      "path": "manual/reference/mtfa/API-REFERENCE.md",
+      "size_bytes": 2722,
+      "sha256": "26a33ef763f93ba316910e0d13a579aa196a0be034488a6d9ba5873df708ff23"
+    },
+    {
+      "path": "manual/reference/mtfa/QUALIFICATION-STATUS.md",
+      "size_bytes": 625,
+      "sha256": "dc8cfb10d1654cb34395058aa62a2881f9268e62b5756785ed33428d001c3c9c"
+    },
+    {
+      "path": "manual/reference/mtfa/CONCURRENCY.md",
+      "size_bytes": 929,
+      "sha256": "ae9726555213394f1427fc9b66fa4f80cd121066638a839946c7e4db8c72e84e"
+    },
+    {
+      "path": "manual/reference/mtfa/CRYPTO-BLOCKCHAIN.md",
+      "size_bytes": 1231,
+      "sha256": "9ca89016c6200051ca9654bdfb35f989cfd63b939b65a493fe059400a908610a"
+    },
+    {
+      "path": "manual/reference/mtfa/README.md",
+      "size_bytes": 1240,
+      "sha256": "cfbda5f6d8e6cb193a7b0ba2515e1f3997a77130108f18b8e27806037904e8f0"
+    },
+    {
+      "path": "manual/reference/mtfa/EDUCATIONAL-EXAMPLES.md",
+      "size_bytes": 2654,
+      "sha256": "6b91dcc0f95bdbb52759273d01f172cfebfa99331dc4ea87aef0a2ba7d96608c"
+    },
+    {
+      "path": "manual/reference/language/http-protection-test.html",
+      "size_bytes": 7644,
+      "sha256": "181bc589ac6b7c64c72849b39bfdb29fbba1985a4a4f17010d52e49036e26308"
+    },
+    {
+      "path": "manual/reference/language/index.html",
+      "size_bytes": 5772,
+      "sha256": "c0413c86cc723c54e7cf42b832fc1b83f9f950410857205ebf31cc3bcbf8dcfe"
+    },
+    {
+      "path": "manual/reference/language/ids-correlation.html",
+      "size_bytes": 5858,
+      "sha256": "a6ee0c484469e046025e58871cb0e8903325eefe6e3375a1f9142a09232c9250"
+    },
+    {
+      "path": "docs/qualification/ARS-77-EVIDENCE.json",
+      "size_bytes": 23323,
+      "sha256": "dc560f51d5cf968ab3d365f0c42e43fc68bf5eff9800734ff8cda96dc5276f6e"
+    }
+  ]
+}

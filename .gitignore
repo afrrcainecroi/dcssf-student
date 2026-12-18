@@ -1,0 +1,29 @@
+# Generated site and package output
+/build/
+/dist/
+/site/
+/_site/
+
+# Python caches and local environments
+**/__pycache__/
+**/*.py[cod]
+.venv/
+venv/
+
+# Guile compilation caches only; never ignore *.go globally
+**/site-ccache/
+**/.cache/guile/
+
+# All runtime logs/output directories at any depth
+**/run/
+**/logs/
+/waf/internal-report/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/secrets/
+*.tmp
+*.part
+.DS_Store

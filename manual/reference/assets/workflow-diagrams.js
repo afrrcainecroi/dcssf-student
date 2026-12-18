@@ -1,0 +1,1 @@
+document.querySelectorAll(".workflow-node").forEach(node=>{const show=()=>{const box=node.closest(".diagram").querySelector(".workflow-info");box.textContent=node.dataset.info};node.addEventListener("click",show);node.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();show()}})});

@@ -1,0 +1,63 @@
+DEFINE URLSET ux_exact = { /ex/url/exact };
+
+DEFINE URLSET ux_tree = { /ex/url/tree/* };
+
+DEFINE URLSET ux_deny = { /ex/url/private/* };
+
+DEFINE URLSET ux_reuse = { /ex/url/alpha, /ex/url/beta };
+
+DEFINE URLSET ux_allow = { /ex/url/allowed };
+
+DEFINE IPS "ex_url_01"
+    CONDITION http.url is "/ex/url/exact"
+        http.url is in ux_exact
+    ACTION ANSWER 200 "URL-01-EXACT"
+;
+
+DEFINE IPS "ex_url_02"
+    CONDITION http.url is "/ex/url/tree/item"
+        http.url is in ux_tree
+    ACTION ANSWER 200 "URL-02-TREE"
+;
+
+DEFINE IPS "ex_url_03_deny"
+    CONDITION http.url is "/ex/url/not-allowed"
+        NOT http.url is in ux_allow
+    ACTION ANSWER 403 "URL-03-NOT-ALLOWED"
+;
+
+DEFINE IPS "ex_url_04"
+    CONDITION http.url is "/ex/url/private/records"
+        http.url is in ux_deny
+    ACTION ANSWER 403 "URL-04-PRIVATE"
+;
+
+DEFINE IPS "ex_url_05"
+    CONDITION http.url is "/ex/url/alpha"
+        http.url is in ux_reuse
+    ACTION ANSWER 201 "URL-05-ALPHA"
+;
+
+DEFINE IPS "ex_url_06"
+    CONDITION http.url is "/ex/url/beta"
+        http.url is in ux_reuse
+    ACTION ANSWER 202 "URL-06-BETA"
+;
+
+DEFINE IPS "ex_url_07_route"
+    CONDITION http.url is "/ex/url/query"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_url_07_probe"
+    CONDITION http.url is "/ex/url/query"
+    ACTION REPORT url_query_probe { FORMAT { "URL={};URI={};Q={}", http.url, http.uri, http.query["q"] } }
+;
+
+DEFINE IPS "ex_url_08_route"
+    CONDITION http.url is "/ex/url/%2Fencoded"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_url_08_probe"
+    CONDITION http.url is "/ex/url/encoded"
+    ACTION REPORT url_encoded_probe { FORMAT { "URL={};URI={}", http.url, http.uri } }
+;

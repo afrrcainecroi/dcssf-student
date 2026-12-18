@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come si configura DCSSF: .conf, .ars e .scm</title>
+<link rel="stylesheet" href="../assets/manual.css"><script defer src="../assets/manual.js"></script>
+<meta name="author" content="Franco Arcieri"><meta name="description" content="Manuale III DCSSF: Come si configura DCSSF: .conf, .ars e .scm.">
+</head>
+<body data-root="..">
+<header class="topbar"><button id="menu" class="mobile-menu">☰</button><a class="brand" href="../index.html">DCSSF <span>Manuale</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header>
+<div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content">
+<div class="crumb">Manuale III · Primi passi</div>
+<h1>Come si configura DCSSF: .conf, .ars e .scm</h1>
+<p class="lead">Una configurazione completa ha tre parti: il file <code>.conf</code> descrive avvio e listener, il file <code>.ars</code> decide come trattare le richieste, il file <code>.scm</code> inizializza il contesto Scheme.</p>
+<figure class="diagram"><svg viewBox="0 0 760 145" role="img" aria-label="Il file conf avvia il sistema e carica il codice Scheme e la policy ARS; le richieste HTTP sono poi valutate dalle regole e inoltrate al backend quando consentite."><rect class="box" x="20" y="35" width="180" height="58" rx="8"/><text x="110" y="69" text-anchor="middle">enterprise.conf</text><path class="arrow" d="M200 64 H285"/><rect class="box" x="285" y="35" width="180" height="58" rx="8"/><text x="375" y="59" text-anchor="middle">enterprise.scm</text><text x="375" y="79" text-anchor="middle">enterprise.ars</text><path class="arrow" d="M465 64 H550"/><rect class="box" x="550" y="35" width="190" height="58" rx="8"/><text x="645" y="69" text-anchor="middle">listener DCSSF</text></svg><figcaption>Il file di configurazione individua inizializzatore e policy; le regole ARS decidono risposta o inoltro.</figcaption></figure>
+
+<h2>1. Il file .conf</h2>
+<p>Il file viene letto quando si avvia DCSSF. I percorsi di policy, report e Scheme sono risolti dalla directory di lavoro del processo. Il launcher didattico entra nella cartella del laboratorio prima di avviare il binario incluso nell'immagine Docker, così i nomi relativi corrispondono ai file distribuiti.</p>
+<p>Questo esempio usa le direttive effettivamente presenti nella configurazione di laboratorio e nel template della build. Le chiavi conservano i loro nomi interni per compatibilità.</p>
+<details><summary>Configurazione HTTP completa dell'esercizio</summary><pre><code>LbUser_VA_VRules=enterprise.ars
+LbUser_VA_VReports=run/reports
+LbUser_OutIp=127.0.0.1
+LbUser_AsDaemon=false
+LbUser_Id_WhoAmI=VA
+LbUser_Initialize=127.0.0.1:35401
+LbUser_SVA_Listen=
+LbUser_FromVACommands=
+LbUser_Hy_VA_Sisters=
+LbUser_Hy_KAM_Children=
+LbUser_SecureVa=
+LbUser_VAObservedApps=
+LbUser_VA_GetAllHTTP=false
+LbUser_VA_QueryFilters=
+LbUser_VA_HwAgentPort=35405
+LbUser_VA_HwAgentIp=127.0.0.1
+LbUser_VA_SwAgentPort=35406
+LbUser_VA_SwAgentIp=127.0.0.1
+LbUser_VA_AskForUrl=
+LbUser_VA_LocalSH_on=false
+LbUser_VA_LocalSH_HTTPMethods=GET|POST|HEAD|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH
+LbUser_VA_TraceDomain=127.0.0.1:35407
+LbUser_VA_KAM_CommandPort=35408
+LbUser_VA_KAM_CommandIp=127.0.0.1
+LbUser_ListenIp=127.0.0.1
+LbUser_ListenPort=35400
+LbUser_VListenIpPort=127.0.0.1:35402
+LbUser_HowManyInstances=1
+LbUser_ThPoolSize=4
+LbUser_LspCode=enterprise.scm
+LbUser_LogFile=
+LbUser_NewCall=true
+LbUser_Rules=
+LbUser_BlockMessage=</code></pre></details>
+<h3>Direttive di questo esempio</h3>
+<div class="table-wrap"><table><thead><tr><th>Direttiva</th><th>Valori e significato</th><th>Esempio ed effetto</th></tr></thead><tbody>
+<tr><th><code>LbUser_VA_VRules</code></th><td>Percorso di una policy ARS, relativo alla directory di lavoro oppure assoluto.</td><td><code>enterprise.ars</code>: carica le regole HTTP.</td></tr>
+<tr><th><code>LbUser_VA_VReports</code></th><td>Directory per i report; deve essere scrivibile quando una regola produce report.</td><td><code>run/reports</code>: conserva i report del laboratorio.</td></tr>
+<tr><th><code>LbUser_OutIp</code></th><td>Indirizzo locale utilizzato per le connessioni in uscita.</td><td><code>127.0.0.1</code>: traffico confinato al computer di laboratorio.</td></tr>
+<tr><th><code>LbUser_AsDaemon</code></th><td>Booleano <code>true</code>/<code>false</code>.</td><td><code>false</code>: resta in primo piano e i messaggi sono visibili nel terminale.</td></tr>
+<tr><th><code>LbUser_Id_WhoAmI</code></th><td>Valore interno previsto dal parser: <code>VA</code>, <code>KAM</code> o <code>SVA</code>.</td><td><code>VA</code>: seleziona il ruolo ordinario del processo; il testo del manuale lo chiama DCSSF.</td></tr>
+<tr><th><code>LbUser_Initialize</code></th><td>Indirizzo e porta nel formato <code>IP:PORTA</code>.</td><td><code>127.0.0.1:35401</code>: riserva il listener di inizializzazione usato dal runtime.</td></tr>
+<tr><th><code>LbUser_SVA_Listen</code></th><td>Vuoto se non si abilita l'ascolto dedicato; altrimenti endpoint nel formato richiesto dal ruolo SVA.</td><td>Vuoto: il laboratorio non configura quel servizio.</td></tr>
+<tr><th><code>LbUser_FromVACommands</code></th><td>Vuoto o endpoint di comando configurato dall'integrazione.</td><td>Vuoto: nessun canale di comando esterno.</td></tr>
+<tr><th><code>LbUser_Hy_VA_Sisters</code></th><td>Elenco di endpoint delle istanze cooperative; formato e certificati dipendono dal deployment.</td><td>Vuoto: singola istanza.</td></tr>
+<tr><th><code>LbUser_Hy_KAM_Children</code></th><td>Elenco di endpoint e certificati delle istanze figlie.</td><td>Vuoto: nessuna istanza figlia.</td></tr>
+<tr><th><code>LbUser_SecureVa</code></th><td>Vuoto oppure endpoint previsto dal canale sicuro interno.</td><td>Vuoto: il laboratorio HTTP non configura questo canale.</td></tr>
+<tr><th><code>LbUser_VAObservedApps</code></th><td>Filtro testuale delle applicazioni osservate; vuoto per non specificare un filtro.</td><td>Vuoto: non limita le applicazioni per nome.</td></tr>
+<tr><th><code>LbUser_VA_GetAllHTTP</code></th><td>Booleano <code>true</code>/<code>false</code>.</td><td><code>false</code>: non abilita la raccolta globale HTTP da agente software.</td></tr>
+<tr><th><code>LbUser_VA_QueryFilters</code></th><td>Vuoto oppure filtri host/chiave secondo la sintassi dell'integrazione.</td><td>Vuoto: nessun filtro di query configurato.</td></tr>
+<tr><th><code>LbUser_VA_HwAgentPort</code>, <code>LbUser_VA_HwAgentIp</code></th><td>Porta 1–65535 e indirizzo di ascolto dell'agente hardware.</td><td><code>35405</code>, <code>127.0.0.1</code>: endpoint locale separato.</td></tr>
+<tr><th><code>LbUser_VA_SwAgentPort</code>, <code>LbUser_VA_SwAgentIp</code></th><td>Porta 1–65535 e indirizzo dell'agente software.</td><td><code>35406</code>, <code>127.0.0.1</code>.</td></tr>
+<tr><th><code>LbUser_VA_AskForUrl</code></th><td>Vuoto per il valore predefinito o un percorso URL.</td><td>Vuoto: il laboratorio non usa la richiesta URL dell'agente.</td></tr>
+<tr><th><code>LbUser_VA_LocalSH_on</code></th><td>Booleano <code>true</code>/<code>false</code>.</td><td><code>false</code>: disattiva la sonda locale; non serve a questi test HTTP.</td></tr>
+<tr><th><code>LbUser_VA_LocalSH_HTTPMethods</code></th><td>Elenco separato da <code>|</code> dei metodi riconosciuti dalla sonda.</td><td>La lista completa è riportata nel file; non viene usata quando <code>LocalSH_on=false</code>.</td></tr>
+<tr><th><code>LbUser_VA_TraceDomain</code></th><td>Nome host o IP seguito da <code>:PORTA</code>.</td><td><code>127.0.0.1:35407</code>: endpoint di trace locale.</td></tr>
+<tr><th><code>LbUser_VA_KAM_CommandPort</code>, <code>LbUser_VA_KAM_CommandIp</code></th><td>Porta 1–65535 e indirizzo del canale comandi.</td><td><code>35408</code>, <code>127.0.0.1</code>.</td></tr>
+<tr><th><code>LbUser_ListenIp</code>, <code>LbUser_ListenPort</code></th><td>Indirizzo di bind e porta 1–65535 del listener HTTP principale.</td><td><code>127.0.0.1</code>, <code>35400</code>: i client locali inviano qui le richieste.</td></tr>
+<tr><th><code>LbUser_VListenIpPort</code></th><td>Vuoto o uno o più endpoint separati da <code>;</code>.</td><td><code>127.0.0.1:35402</code>: listener secondario locale.</td></tr>
+<tr><th><code>LbUser_HowManyInstances</code></th><td>Numero intero di istanze di gestione.</td><td><code>1</code>: una istanza nel laboratorio introduttivo.</td></tr>
+<tr><th><code>LbUser_ThPoolSize</code></th><td>Numero intero di thread nel pool.</td><td><code>4</code>: dimensione ridotta per un esercizio locale.</td></tr>
+<tr><th><code>LbUser_LspCode</code></th><td>Percorso del file Scheme da caricare.</td><td><code>enterprise.scm</code>: caricato durante l'inizializzazione.</td></tr>
+<tr><th><code>LbUser_LogFile</code></th><td>Percorso di un file di log o stringa vuota.</td><td>Vuoto: output del processo nel terminale.</td></tr>
+<tr><th><code>LbUser_NewCall</code></th><td>Booleano <code>true</code>/<code>false</code> per la modalità di chiamata configurata.</td><td><code>true</code>: valore usato dalla configurazione di laboratorio.</td></tr>
+<tr><th><code>LbUser_Rules</code></th><td>Percorso del file legacy opzionale o vuoto.</td><td>Vuoto: le regole dell'esercizio sono nel file ARS.</td></tr>
+<tr><th><code>LbUser_BlockMessage</code></th><td>Percorso del file messaggio previsto dal configuratore o vuoto.</td><td>Vuoto: il corpo di questa risposta è definito direttamente nell'azione IPS.</td></tr>
+</tbody></table></div>
+<h3>Proprietà opzionali lette dalla build</h3><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Valori supportati</th><th>Esempio e conseguenza</th></tr></thead><tbody><tr><th><code>LbUser_VSSLPort</code></th><td>Uno o più endpoint separati da <code>;</code>; l’entry del template segue i campi indirizzo:porta, certificato, chiave privata e parametri TLS.</td><td><code>0.0.0.0:443:certs/fullchain.pem:certs/privkey.pem|TLS|HIGH,MEDIUM,!aNULL,!MD5:ws1.com:</code>: abilita listener TLS solo se certificati e parametri sono corretti; omesso in questo laboratorio HTTP.</td></tr><tr><th><code>LbUser_VTCPPort</code></th><td>Uno o più endpoint <code>IP:PORTA:NOME_GESTORE</code>, separati da <code>;</code>.</td><td><code>127.0.0.1:9001:MANAGETCP_0</code>: abilita il gestore TCP nominato; non serve alla prova HTTP.</td></tr><tr><th><code>LbUser_VA_ClientHeaderTimeout</code></th><td>Intero non negativo in millisecondi; valore <code>0</code> disabilita il timer.</td><td>Default 10000 ms: limita l’attesa degli header client.</td></tr><tr><th><code>LbUser_VA_ClientBodyIdleTimeout</code></th><td>Intero non negativo in millisecondi; <code>0</code> disabilita il timer.</td><td>Default 30000 ms: limita l’inattività durante il body client.</td></tr><tr><th><code>LbUser_VA_ClientKeepAliveTimeout</code></th><td>Intero non negativo in millisecondi; <code>0</code> disabilita il timer.</td><td>Default 30000 ms: limita l’attesa sulla connessione client keep-alive.</td></tr><tr><th><code>LbUser_VA_BackendConnectTimeout</code></th><td>Intero non negativo in millisecondi; <code>0</code> disabilita il timer.</td><td>Default 5000 ms: limita l’attesa della connessione al backend.</td></tr></tbody></table></div><p>I valori negativi o non interi per i timeout ricadono sul valore predefinito. Il formato TLS completo e i certificati vanno qualificati nell’ambiente destinato al deployment; questa è una configurazione HTTP locale senza TLS.</p>
+
+<h2>2. Il file .ars: prima una regola, poi l'inoltro</h2>
+<p>La prima regola intercetta il percorso riservato e produce una risposta locale. La seconda inoltra la pagina consentita. La regola per leggere lo stato serve solo al controllo didattico del backend.</p>
+<pre><code>DEFINE IPS "blocca-pagina-riservata"
+    CONDITION http.url is "/riservata"
+    ACTION ANSWER 403 "Accesso negato"
+;
+
+DEFINE IPS "inoltra-pagina-pubblica"
+    CONDITION http.url is "/pubblica"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;
+
+DEFINE IPS "inoltra-contatori-laboratorio"
+    CONDITION http.url is "/__lab/state"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;</code></pre>
+<ul><li><code>DEFINE IPS</code> dichiara una regola applicata in linea alla richiesta.</li><li><code>CONDITION</code> limita la regola al percorso indicato in <code>http.url</code>.</li><li><code>ANSWER 403</code> risponde al client; per questa richiesta non viene eseguito il redirect.</li><li><code>tcp.redirect</code> inoltra il traffico all'indirizzo e alla porta del backend.</li><li><code>;</code> termina la regola. L'ordine mette il blocco prima delle route consentite.</li></ul>
+
+<h2>3. Il file .scm: inizializzazione e funzioni</h2>
+<p>Il runtime carica il file indicato da <code>LbUser_LspCode</code> durante l'inizializzazione, prima di compilare la policy ARS. In un esercizio che usa soltanto azioni native il file può contenere commenti e nessuna definizione. Qui contiene inoltre una funzione Scheme standard per trasformare una stringa:</p>
+<pre><code>;; Il laboratorio non richiede callback personalizzate.
+(define (etichetta-percorso percorso)
+  (string-append "Percorso richiesto: " percorso))</code></pre>
+<p>La funzione dimostra una definizione Scheme caricabile; la policy mostrata non la invoca. Per chiamare una funzione da ARS occorre configurare un'integrazione supportata, per esempio <code>CALL</code> o <code>MANAGE</code>, e documentarne firma ed effetti. Le decisioni <code>ANSWER</code> e <code>tcp.redirect</code> di questo capitolo sono azioni native della policy.</p>
+
+<h2>4. Avvio minimale HTTP con Docker</h2>
+<p>Da una directory di laboratorio che contiene i tre file, il comando essenziale su Linux è:</p>
+<pre><code>docker run --rm --name dcssf-http-demo \
+  --network host \
+  --mount "type=bind,src=$PWD,dst=/lab" \
+  --workdir /lab \
+  --env GUILE_LOAD_PATH=/new_devs/usr/local/mtfa-guile-libs/share/guile/site/3.0/ \
+  --env GUILE_LOAD_COMPILED_PATH=/new_devs/usr/local/mtfa-guile-libs/ \
+  --env LD_LIBRARY_PATH=/new_devs/usr/local/mtfa-guile-libs/lib/:/new_devs/usr/local/shared/lib/ \
+  --entrypoint /va francoarcieri/dcssf:07.05 enterprise.conf</code></pre>
+<ul><li><code>--rm</code> rimuove il container quando il processo termina.</li><li><code>--name</code> assegna un nome riconoscibile e specifico dell'esempio.</li><li><code>--network host</code> permette al processo nel container di raggiungere il backend loopback dell'host; è la modalità Linux usata da questi laboratori.</li><li><code>--mount</code> monta solo la cartella dell'esercizio in <code>/lab</code>; non espone l'intero filesystem né le sorgenti di sviluppo.</li><li><code>--workdir</code> rende relativi a <code>/lab</code> i percorsi in <code>enterprise.conf</code>.</li><li>Le tre variabili indicano directory di librerie e moduli Guile già installati nell'immagine. Non copiare né montare sopra quelle directory.</li><li><code>--entrypoint /va</code> esegue il binario incluso nell'immagine con il file di configurazione come argomento. Il nome interno del binario resta invariato.</li></ul>
+<p>Per controllare il prerequisito e preparare l'immagine: da <code>la radice del consolidato</code> eseguire <code>./scripts/check-runtime-image.sh</code>. Se manca e il registry è accessibile, eseguire <code>./scripts/pull-runtime-image.sh</code>; con un archivio locale, usare <code>./scripts/load-runtime-image.sh FILE.tar</code>.</p>
+<h3>Avvio esteso: X11, DRI e USB</h3>
+<p>Questi bind e device sono pertinenti solo a esperimenti che aprono finestre o accedono a hardware. I laboratori HTTP non usano display, GPU o USB: non aggiungere permessi e mount non necessari.</p>
+<pre><code>docker run --rm --name dcssf-gui-demo \
+  --network host \
+  --mount "type=bind,src=$PWD,dst=/lab" --workdir /lab \
+  --env "DISPLAY=$DISPLAY" \
+  --mount type=bind,src=/tmp/.X11-unix,dst=/tmp/.X11-unix \
+  --device /dev/dri:/dev/dri \
+  --device /dev/bus/usb:/dev/bus/usb \
+  --env GUILE_LOAD_PATH=/new_devs/usr/local/mtfa-guile-libs/share/guile/site/3.0/ \
+  --env GUILE_LOAD_COMPILED_PATH=/new_devs/usr/local/mtfa-guile-libs/ \
+  --env LD_LIBRARY_PATH=/new_devs/usr/local/mtfa-guile-libs/lib/:/new_devs/usr/local/shared/lib/ \
+  --entrypoint /va francoarcieri/dcssf:07.05 enterprise.conf</code></pre>
+<p>Il comando esteso è uno schema da adattare all'host: i device devono esistere e l'accesso X11 va autorizzato secondo la policy locale. Il mount della directory installata dei moduli non va aggiunto.</p>
+<p><a href="../labs/first-page/index.html">Apri l'esercitazione completa: una pagina da proteggere</a>.</p>
+<nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ARS: grammatica e policy · Manuale DCSSF</title><link rel="stylesheet" href="assets/manual.css"><script defer src="assets/manual.js"></script></head>
+<body data-root="."><header class="topbar"><button id="menu" class="mobile-menu">☰</button><a class="brand" href="index.html">DCSSF <span>Manuale</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header><div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content">
+<div class="crumb">7 · Politiche con ARS</div><h1>Scrivere regole utili alla protezione</h1><p class="lead">Scegli prima il risultato difensivo: rifiutare o inoltrare una richiesta nel percorso inline, oppure rilevare una sequenza di eventi in modo asincrono. Poi traduci la scelta in una policy ARS e verifica gli effetti sul client, sul backend e sui report.</p>
+<h2>Prevenzione inline: rifiutare una richiesta</h2><pre><code>DEFINE IPS "deny-lab"
+    CONDITION http.url is "/restricted"
+        http.method is HTTP.POST
+    ACTION ANSWER 403 "blocked"
+;</code></pre><p>La condizione seleziona richiesta e metodo; l’azione genera la risposta di rifiuto prima dell’inoltro. Verifica sia la risposta sia l’assenza di incremento sul contatore del backend: un 403 visto dal client, da solo, non dimostra il mancato forwarding.</p>
+<h2>Prevenzione inline: inoltrare una route</h2><pre><code>DEFINE IPS "application-route"
+    CONDITION http.url is in application_urls
+    ACTION tcp.redirect "10.20.4.15:8080"
+;</code></pre><p>Metti i controlli specifici prima della route ampia. Gestisci esplicitamente path non riconosciuti. Il controllo WAF/IPS di URL, metodo e contenuto non autentica l’utente e non sostituisce l’autorizzazione applicativa.</p>
+<h2>Rilevamento: correlare due eventi</h2><pre><code>DEFINE IDS "referral-sequence" TIMEOUT 30
+    CONDITION http.url is "/referral/create"
+        VAR tx = http.query["tx"]
+    NEXT http.url is "/referral/confirm"
+        http.query["tx"] is tx
+        ACTION REPORT referral { "REFERRAL_SEQUENCE_OBSERVED" }
+;</code></pre><p><code>CONDITION</code> seleziona la prima fase; <code>NEXT</code> richiede una fase successiva e <code>TIMEOUT</code> limita l’attesa. L’identificatore controllato dal client è un dato osservato, non un’identità autenticata. La regola IDS può produrre report o stato dopo la risposta HTTP; non la modifica retroattivamente.</p>
+<h2>Forme linguistiche e compatibilità</h2><p>Per le nuove policy, scrivi <code>DEFINE IPS</code> per regole di prevenzione inline e <code>DEFINE IDS</code> per regole di rilevamento/correlazione. Il parser continua ad accettare <code>DEFINE AR</code> e <code>DEFINE VR</code> per il codice esistente. Le produzioni corrispondenti costruiscono gli stessi comandi interni, mantenendo ordine di inserimento, azioni, argomenti e stato secondo il codice grammaticale; la verifica runtime va eseguita dopo rigenerazione e ricompilazione.</p>
+<h2>Verifica prima di distribuire</h2><ol><li>Prepara un caso valido e uno negativo per ogni condizione.</li><li>Confronta status e body con i contatori del backend.</li><li>Verifica ordine delle regole in presenza di più corrispondenze.</li><li>Per IDS, prova report, evento fuori ordine, identificatori diversi, duplicati e timeout.</li><li>Registra separatamente risultato atteso, osservazione effettiva e qualificazione runtime.</li></ol><p>Observable e dictionary possono condividere valori tra eventi o richieste successive; non forniscono una transazione applicativa. Per funzioni custom, <a href="guile-mtfa.html">CALL Scheme</a> deve essere esplicita e valutata per input, errori ed effetti collaterali.</p><p>Strumenti: <a href="grammar-explorer.html">grammatica</a>, <a href="actions.html">azioni</a>, <a href="typed-values.html">valori tipizzati</a>, <a href="capabilities.html">stato delle verifiche</a>.</p><nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

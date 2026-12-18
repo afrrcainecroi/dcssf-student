@@ -1,0 +1,80 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laboratorio guidato enterprise WAF IDS IPS · DCSSF</title><link rel="stylesheet" href="../../assets/manual.css"><script defer src="../../assets/manual.js"></script><meta name="author" content="Franco Arcieri"><meta name="description" content="Manuale III DCSSF: Laboratorio guidato enterprise WAF IDS IPS · DCSSF.">
+</head><body data-root="../.."><header class="topbar"><button id="menu" class="mobile-menu">☰</button><a class="brand" href="../../index.html">DCSSF <span>Manuale</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header><div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content"><div class="crumb">Laboratori · WAF, IDS e IPS</div><h1>Correlazione aziendale e mitigazione cooperativa</h1><p class="lead">Laboratorio eseguibile staticamente predisposto per dimostrare due servizi cooperanti, decisioni IPS inline, correlazione IDS con IDS e mitigazione IPS sulle richieste successive.</p><p class="status">Le policy e i comandi sono disponibili nel bundle. La README del laboratorio dichiara la prova runtime non eseguita durante la preparazione documentale: i risultati descritti sono criteri attesi del verificatore, non una qualificazione di VA per questa revisione.</p>
+<h2>Scenario, architettura e minaccia</h2><pre><code>Internet/client → firewall perimetrale → [DMZ: DCSSF + IPS/IDS] → firewall interno/segmentazione → backend A e B
+                                                                  service-a :32781
+                                                                  service-b :32782</code></pre><p>Il firewall è un confine architetturale, non una simulazione. Due servizi permissivi Python rappresentano fasi di un workflow. Un client ostile può inviare eventi start/commit e valori arbitrari in <code>?tx=…</code>. Il parametro è solo correlazione, non identità, credenziale o prova di ruolo. Un vero sistema deve autenticare l'attore a un boundary fidato e usare una chiave di correlazione generata/validata lato server.</p><h2>Proprietà obiettivo e criteri di verifica</h2><p>Per un identificatore esplicito TX, soltanto l'ordine <code>POST /flow/start</code> seguito da <code>POST /flow/commit</code> nelle Observation porta IDS a scrivere <code>enterprise_quarantine[TX] = TRUE</code>. Una richiesta successiva <code>/flow/protected</code> con lo stesso parametro <code>tx</code> riceve 403 e non raggiunge il backend. Le due richieste evento sono inoltrate: la IDS non blocca retroattivamente.</p><h2>Diagramma eventi e stato</h2><figure class="diagram"><svg viewBox="0 0 760 205" role="img" aria-label="Il client invia POST start e commit via HTTP; le IPS li inoltrano ai backend mentre IDS IDS correlano le Observation e impostano enterprise_quarantine per TX. Una richiesta HTTP protected successiva con lo stesso tx è negata inline e non raggiunge il backend."><defs><marker id="g11-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8z" fill="currentColor"/></marker></defs><rect class="box" x="12" y="30" width="120" height="56" rx="8"/><text x="72" y="54" text-anchor="middle">Client</text><text x="72" y="75" text-anchor="middle">HTTP tx</text><path class="arrow" marker-end="url(#g11-arrow)" d="M132 58 H195"/><rect class="box" x="195" y="20" width="170" height="76" rx="8"/><text x="280" y="48" text-anchor="middle">DCSSF · IPS</text><text x="280" y="72" text-anchor="middle">start / commit</text><path class="arrow" marker-end="url(#g11-arrow)" d="M365 48 H445"/><rect class="box" x="445" y="20" width="140" height="56" rx="8"/><text x="515" y="54" text-anchor="middle">Backend A/B</text><rect class="box" x="195" y="125" width="205" height="58" rx="8"/><text x="297" y="150" text-anchor="middle">Observation → IDS / IDS</text><text x="297" y="171" text-anchor="middle">correlazione same tx</text><path class="arrow" marker-end="url(#g11-arrow)" d="M280 96 V125"/><path class="arrow" marker-end="url(#g11-arrow)" d="M400 154 H462"/><rect class="box" x="462" y="125" width="180" height="58" rx="8"/><text x="552" y="150" text-anchor="middle">enterprise_quarantine</text><text x="552" y="171" text-anchor="middle">TX = TRUE</text><path class="arrow" marker-end="url(#g11-arrow)" d="M552 125 V100 H700 V58 H642"/><text x="690" y="91" text-anchor="middle">protected tx → deny locale</text></svg><figcaption>Le due richieste evento vengono inoltrate e osservate; il completamento IDS aggiorna lo stato condiviso. La successiva POST protected con lo stesso tx riceve il deny prima dell’upstream. Il tx controllato dal client è correlazione, non identità.</figcaption></figure><p>TX=B può intercalarsi. NEXT mantiene istanze e la regola confronta il valore esplicito: non si presume isolamento automatico per transaction ID. L'ordine/outcome di richieste concorrenti e lo stato shared non costituiscono un commit atomico.</p>
+<h2>Policy ARS completa</h2><p>L'esempio completo è <a href="../../../../labs/dcssf-011-guided/enterprise.ars">enterprise.ars</a>; seguono i costrutti centrali.</p><pre><code>define dictionary enterprise_quarantine = {};
+define urlset service_a_urls = { /flow/start };
+define urlset service_b_urls = { /flow/commit };
+
+DEFINE IPS "REQUIRE_TX"
+    CONDITION http.url is in service_a_urls
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+DEFINE IPS "IPS_DENY_QUARANTINED_TX"
+    CONDITION http.url is "/flow/protected"
+        enterprise_quarantine[http.query["tx"]] is TRUE
+    ACTION ANSWER 403 "IPS_QUARANTINED"
+;
+DEFINE IPS "ROUTE_SERVICE_A"
+    CONDITION http.url is in service_a_urls
+    ACTION tcp.redirect "127.0.0.1:32781"
+;
+DEFINE IPS "ROUTE_SERVICE_B"
+    CONDITION http.url is in service_b_urls
+    ACTION tcp.redirect "127.0.0.1:32782"
+;
+DEFINE IDS "IDS_CORRELATE_START_COMMIT"
+    TIMEOUT 20
+    CONDITION obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/start"
+        EXISTS http.query["tx"]
+    VAR
+        tx = http.query["tx"]
+    NEXT
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/commit"
+        http.query["tx"] is tx
+    ACTION
+        SET enterprise_quarantine[tx] = TRUE
+        REPORT enterprise_ids_ips { CAT { "QUARANTINED_TX=", tx } }
+;
+</code></pre><p>L'esempio include inoltre route protected, reset per test, regola di validazione ID anche per il secondo endpoint e regole fallback/forwarding. Non aggiungere header ruolo libero all'autorizzazione: il test lo falsifica e verifica che non conferisca privilegi.</p>
+<h2>Configurazione e servizi</h2><ul><li><a href="../../../../labs/dcssf-011-guided/enterprise.conf">Configurazione enterprise.conf</a>: listener DCSSF 127.0.0.1:32681 e <code>LbUser_LspCode=enterprise.scm</code>.</li><li><a href="../../../../labs/dcssf-011-guided/enterprise.scm">Runtime Scheme</a>: fornito dall’immagine Docker.</li><li><a href="../../../../labs/dcssf-011-guided/start-services.sh">Avvio servizi Python</a> e <a href="../../../../labs/dcssf-011-guided/stop-services.sh">cleanup</a>: riusano <code>labs/doc002/server/org_app.py</code>.</li><li><a href="../../../../labs/dcssf-011-guided/run-va.sh">Launcher DCSSF Docker</a> e <a href="../../../../labs/dcssf-011-guided/stop-va.sh">cleanup container dedicato</a>.</li><li><a href="../../../../labs/dcssf-011-guided/verify.py">Verificatore e osservazioni</a>: confronta risposta HTTP, contatori dei due servizi e report asincrono.</li></ul>
+<h2>Comandi</h2><p>Dalla copia di <code>la radice del consolidato</code>, apri tre terminali. Prima prepara Python e Docker con la <a href="../../tutorials/preparation.html">procedura iniziale</a>; poi avvia i servizi, DCSSF e le richieste in terminali distinti.</p><pre><code>bash labs/dcssf-011-guided/start-services.sh
+bash labs/dcssf-011-guided/run-va.sh
+./.venv/bin/python labs/dcssf-011-guided/verify.py
+# arresta solo il container nominato del laboratorio (oppure Ctrl-C nel terminale DCSSF):
+bash labs/dcssf-011-guided/stop-va.sh
+# cleanup dei backend host:
+bash labs/dcssf-011-guided/stop-services.sh</code></pre><p>Il launcher usa l’immagine Docker <code>francoarcieri/dcssf:07.05</code>, collega il container alla rete host e monta la sola cartella di questo laboratorio in <code>/lab</code>. Avvia <code>/va enterprise.conf</code> da quella directory; il runtime Scheme e le librerie richieste sono già nell’immagine. Le porte del laboratorio sono riportate nei comandi e nella configurazione.</p>
+<h2>Sequenza completa WAF → IDS → IPS</h2>
+<p>Il flusso ha tre momenti e tre prove distinte. La IPS WAF valida la presenza di <code>tx</code> e inoltra start/commit ai servizi Python A/B. La IDS IDS osserva le richieste già ammesse, correla <code>net.send</code> in ordine e richiede lo stesso valore in <code>http.query["tx"]</code>. Sul secondo evento scrive il dictionary condiviso e pubblica il report. Una successiva IPS IPS legge quel dictionary per decidere se rispondere 403 prima dell’upstream.</p>
+<pre><code>client             DCSSF IPS/WAF             service A/B         IDS/IDS        dictionary           IPS/IPS
+  | POST start?tx=T     |                        |                  |                |                   |
+  |--------------------&gt;| validate + forward ---&gt; A                |                |                   |
+  |                     |                        |-- net.send -----&gt;| VAR tx=T      |                   |
+  | POST commit?tx=T    |                        |                  |                |                   |
+  |--------------------&gt;| validate + forward --------------------&gt; B                |                   |
+  |                     |                        |-- net.send -----&gt;| NEXT compares |                   |
+  |                     |                        |                  | SET[T]=TRUE ---&gt;| REPORT            |
+  | POST protected?tx=T |                        |                  |                |&lt;-- read TRUE -----|
+  |--------------------&gt;|&lt;----------------------- no upstream request 403 IPS_QUARANTINED              |
+</code></pre>
+<h3>Richieste HTTP riproducibili</h3>
+<p>Con DCSSF e i servizi attivi, invia nell'ordine queste richieste POST con body JSON vuoto. Usa lo stesso valore <code>tx</code> nei passaggi della sequenza:</p>
+<pre><code>curl --noproxy '*' -i -X POST 'http://127.0.0.1:32681/flow/reset?tx=attack-1' -H 'Content-Type: application/json' --data '{}'
+curl --noproxy '*' -i -X POST 'http://127.0.0.1:32681/flow/start?tx=attack-1' -H 'Content-Type: application/json' --data '{}'
+curl --noproxy '*' -i -X POST 'http://127.0.0.1:32681/flow/commit?tx=attack-1' -H 'Content-Type: application/json' --data '{}'
+# REPORT è asincrono: attendere QUARANTINED_TX=attack-1 in run/reports/enterprise_ids_ips
+curl --noproxy '*' -i -X POST 'http://127.0.0.1:32681/flow/protected?tx=attack-1' -H 'Content-Type: application/json' --data '{}'</code></pre>
+<p>La regola IDS completa, inclusi predicate, capture <code>VAR</code>, transizione <code>NEXT</code>, <code>SET</code> e <code>REPORT</code>, è riportata sopra e corrisponde all'esempio <code>enterprise.ars</code>. In particolare l’identificatore attraversa il sistema nel query parameter; non si presume alcun binding automatico fra TX e istanza IDS. Un client può inventare, riusare o cambiare <code>tx</code>: non è un’identità autenticata, un ruolo, una credenziale o una prova di autorizzazione. L’identità deve arrivare da un confine di autenticazione fidato, separato dalla correlazione.
+<h3>Perché servono due prove per il deny</h3>
+<p>HTTP 403 prova la risposta vista dal client, ma da solo non prova che la richiesta non abbia già raggiunto il backend. Il contatore amministrativo dei due servizi prova l’effetto upstream. La verifica IPS è PASS solo quando la risposta è 403 <strong>e</strong> i contatori restano invariati rispetto al campione immediatamente precedente. Viceversa un contatore invariato senza status atteso può indicare errore di connessione o timeout, non una decisione IPS corretta.</p>
+<h3>Interleaving, duplicati e ordine</h3>
+<ul><li><strong>Intercalate:</strong> start A, start B, commit A, commit B. La seconda fase deve confrontare esplicitamente il proprio <code>tx</code> con quello catturato dalla VAR. Entrambi i marker e due successivi deny sono verificati dall'esempio.</li><li><strong>Mismatched:</strong> start A seguito da commit B non deve completare il flusso A; il protected A resta inoltrabile.</li><li><strong>Fuori ordine:</strong> commit prima di start non deve completare retroattivamente; lo start apre solo una sequenza futura.</li><li><strong>Duplicati:</strong> invia due start A e un commit A, poi osserva se la policy aggiorna lo stato e rifiuta la richiesta protetta successiva. Questo esempio non costituisce una garanzia generale di deduplicazione.</li></ul>
+<p>Ogni aggiornamento dello stato condiviso è distinto dagli altri: non trattarlo come un'unica transazione atomica. Una regola IPS decide sulle richieste successive e non può annullare una richiesta già elaborata o in transito.</p>
+<h2>Il ruolo dei file di configurazione</h2><p><code>enterprise.conf</code> seleziona i file <code>enterprise.ars</code> e <code>enterprise.scm</code>. Le decisioni sul traffico e la correlazione degli eventi sono espresse nella policy ARS; il codice Scheme serve solo quando la configurazione richiede funzioni Scheme specifiche. Per i ruoli dei tre file, consulta <a href="../../chapters/configure-dcssf.html">Come si configura DCSSF</a>.</p><h2>Interpretazione e matrice delle prove</h2><table><thead><tr><th>Proprietà</th><th>Stimolo</th><th>Risultato da osservare</th></tr></thead><tbody><tr><td>Forwarding legittimo</td><td>start incomplete</td><td>HTTP 200, backend A +1, protected resta accessibile</td></tr><tr><td>Correlazione IDS multievento</td><td>start TX poi commit stesso TX</td><td>due servizi incrementati, report con TX</td></tr><tr><td>IPS prospettivo</td><td>protected dopo marker</td><td>403 e contatori backend invariati</td></tr><tr><td>Isolamento flussi esplicito</td><td>A-start, B-start, A-commit, B-commit</td><td>due marker distinti e deny separati</td></tr><tr><td>Ordine e identificatori</td><td>commit prima dello start, TX mismatch, parametro tx assente</td><td>no marker retroattivo, no cross-correlation, 400 pre-backend</td></tr><tr><td>Concorrenza</td><td>richieste parallelizzate</td><td>la concorrenza richiede un controllo applicativo dedicato; gli aggiornamenti non sono atomici</td></tr></tbody></table><h2>Falsi positivi, falsi negativi e rischi residui</h2><p>Una sequenza legittima che usa gli stessi endpoint può essere quarantinata (falso positivo); un attaccante che evita l'ordine riconosciuto può non essere segnalato (falso negativo). Parametro tx falsificato/riusato/collidente, NAT, richieste già in volo, race tra Observation e IPS, riavvio e stato volatile sono rischi. Il set non è un lock/compare-and-set e non offre atomicità transazionale. Il backend deve mantenere autenticazione, autorizzazione, idempotenza e controlli di business.</p><p>DOC-002 resta il percorso per esercitazioni autonome, con starter e soluzioni docente separate. Questa policy guidata e i relativi assert sono nel percorso dedicato.</p><nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

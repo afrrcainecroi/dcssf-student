@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Esempio guidato di protezione di un servizio aziendale con DCSSF"><title>Configurazione aziendale · Manuale III</title><link rel="stylesheet" href="../assets/manual.css"><script defer src="../assets/manual.js"></script><meta name="author" content="Franco Arcieri"></head>
+<body data-root=".."><header class="topbar"><button id="menu" class="mobile-menu" aria-label="Apri menu">☰</button><a class="brand" href="../index.html">DCSSF <span>Manuale III</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header><div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content">
+<div class="crumb">Progettazione aziendale</div><h1>Preparare una configurazione aziendale</h1>
+<p class="lead">Officina Nord pubblica un catalogo e conserva una pagina per i dipendenti. In questo laboratorio vediamo il problema prima di introdurre un filtro applicativo, poi instradiamo il traffico attraverso DCSSF e verifichiamo il blocco e l'inoltro con il contatore del backend.</p>
+<h2>1 — Il problema e la rete iniziale</h2><p>Il servizio applicativo risponde sia a <code>/pubblica</code> sia a <code>/riservata</code>. Se la rete espone entrambi i percorsi attraverso il firewall, il firewall da solo non applica la regola applicativa che distingue il catalogo dall'area interna.</p>
+<figure class="diagram topology"><svg viewBox="0 0 980 210" role="img" aria-labelledby="before-title before-desc"><title id="before-title">Rete iniziale senza DCSSF</title><desc id="before-desc">Client Internet passa dal firewall perimetrale e raggiunge direttamente il server applicativo sulla porta HTTPS 443. Il server offre il catalogo e il percorso riservato.</desc><defs><marker id="before-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4 0 8z" class="arrow-head"/></marker></defs>
+<rect class="zone zone-outside" x="12" y="18" width="155" height="174" rx="12"/><text class="zone-label" x="89" y="42" text-anchor="middle">INTERNET</text>
+<rect class="zone zone-enterprise" x="184" y="18" width="784" height="174" rx="12"/><text class="zone-label" x="576" y="42" text-anchor="middle">RETE AZIENDALE</text>
+<rect class="node" x="25" y="76" width="130" height="72" rx="10"/><text class="node-title" x="90" y="106" text-anchor="middle">Client</text><text class="node-sub" x="90" y="129" text-anchor="middle">Internet</text>
+<rect class="node" x="225" y="76" width="190" height="72" rx="10"/><text class="node-title" x="320" y="106" text-anchor="middle">Firewall</text><text class="node-sub" x="320" y="129" text-anchor="middle">perimetrale</text>
+<rect class="node node-service" x="620" y="65" width="300" height="94" rx="10"/><text class="node-title" x="770" y="97" text-anchor="middle">Server applicativo</text><text class="node-sub" x="770" y="122" text-anchor="middle">/pubblica · /riservata</text><text class="node-sub" x="770" y="144" text-anchor="middle">HTTPS 443</text>
+<path class="flow" marker-end="url(#before-arrow)" d="M155 112H225"/><path class="flow" marker-end="url(#before-arrow)" d="M415 112H620"/><text class="flow-label" x="517" y="99" text-anchor="middle">HTTPS 443 consentita</text></svg><figcaption><strong>Figura 1 — Prima della protezione applicativa.</strong> Il firewall perimetrale controlla l'accesso alla rete; il server espone entrambi i percorsi. La policy aziendale deve distinguere i percorsi HTTP, quindi si colloca un filtro applicativo sul flusso.</figcaption></figure>
+<h2>2 — Rete protetta e ruoli</h2><p>La DMZ è una zona di rete separata per i servizi esposti. DCSSF riceve la richiesta attraverso il firewall perimetrale, valuta la policy e inoltra solo il traffico autorizzato attraverso il firewall interno. Il firewall interno limita l'uscita di DCSSF al server e alla porta applicativa necessaria.</p>
+<figure class="diagram topology topology-wide"><svg viewBox="0 0 1160 240" role="img" aria-labelledby="after-title after-desc"><title id="after-title">Rete protetta con DCSSF nella DMZ</title><desc id="after-desc">Flusso da client Internet al firewall perimetrale, a DCSSF nella DMZ, poi firewall interno e server applicativo HTTPS 443. Il firewall interno permette al proxy solo la destinazione autorizzata.</desc><defs><marker id="after-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4 0 8z" class="arrow-head"/></marker></defs>
+<rect class="zone zone-outside" x="8" y="18" width="140" height="204" rx="12"/><text class="zone-label" x="78" y="42" text-anchor="middle">INTERNET</text>
+<rect class="zone zone-edge" x="162" y="18" width="195" height="204" rx="12"/><text class="zone-label" x="259" y="42" text-anchor="middle">PERIMETRO</text>
+<rect class="zone zone-dmz" x="371" y="18" width="230" height="204" rx="12"/><text class="zone-label" x="486" y="42" text-anchor="middle">DMZ</text>
+<rect class="zone zone-inside" x="615" y="18" width="535" height="204" rx="12"/><text class="zone-label" x="882" y="42" text-anchor="middle">RETE INTERNA</text>
+<rect class="node" x="18" y="88" width="120" height="76" rx="10"/><text class="node-title" x="78" y="119" text-anchor="middle">Client</text><text class="node-sub" x="78" y="143" text-anchor="middle">Internet</text>
+<rect class="node" x="185" y="88" width="150" height="76" rx="10"/><text class="node-title" x="260" y="118" text-anchor="middle">Firewall</text><text class="node-sub" x="260" y="143" text-anchor="middle">perimetrale</text>
+<rect class="node node-dcssf" x="407" y="78" width="160" height="96" rx="10"/><text class="node-title" x="487" y="112" text-anchor="middle">DCSSF</text><text class="node-sub" x="487" y="137" text-anchor="middle">WAF · policy HTTP</text><text class="node-sub" x="487" y="158" text-anchor="middle">listener 443</text>
+<rect class="node" x="640" y="88" width="164" height="76" rx="10"/><text class="node-title" x="722" y="118" text-anchor="middle">Firewall</text><text class="node-sub" x="722" y="143" text-anchor="middle">interno</text>
+<rect class="node node-service" x="920" y="78" width="210" height="96" rx="10"/><text class="node-title" x="1025" y="111" text-anchor="middle">Server applicativo</text><text class="node-sub" x="1025" y="137" text-anchor="middle">solo dalla DMZ</text><text class="node-sub" x="1025" y="158" text-anchor="middle">HTTPS 443</text>
+<path class="flow" marker-end="url(#after-arrow)" d="M138 126H185"/><path class="flow" marker-end="url(#after-arrow)" d="M335 126H407"/><path class="flow" marker-end="url(#after-arrow)" d="M567 126H640"/><path class="flow" marker-end="url(#after-arrow)" d="M804 126H920"/><text class="flow-label" x="602" y="111" text-anchor="middle">443</text><text class="flow-label" x="862" y="111" text-anchor="middle">443 · destinazione server</text></svg><figcaption><strong>Figura 2 — Dopo l'inserimento di DCSSF.</strong> Il client raggiunge il listener esposto; DCSSF inoltra soltanto le richieste previste dalla policy. In produzione, sostituire i nomi con indirizzi aziendali e consentire sul firewall interno solo il flusso DCSSF → server:443.</figcaption></figure>
+<h2>3 — Topologia reale e simulazione locale</h2><p>Le figure descrivono una rete aziendale. Il laboratorio non crea subnet, DMZ o firewall: simula i componenti con processi locali su Linux. Il backend ascolta su <code>127.0.0.1:35410</code>; il listener DCSSF su <code>127.0.0.1:35400</code>. Il container usa il networking host, quindi vede le porte loopback dell'host. La porta 443 nelle figure aziendali non corrisponde a queste porte di laboratorio.</p>
+<h2>4 — File usati dal laboratorio</h2><p>Dalla cartella di distribuzione <code>la radice del consolidato</code>, i tre file completi dell'esempio si trovano in <code>labs/first-page/</code>. Il file <code>.conf</code> seleziona policy, listener e file Scheme; il file <code>.ars</code> contiene le decisioni HTTP; il file <code>.scm</code> viene caricato come codice Scheme. Il percorso guidato e le direttive sono spiegati in <a href="configure-dcssf.html">Come si configura DCSSF: .conf, .ars e .scm</a>.</p>
+<h3><code>enterprise.conf</code></h3><pre><code># Configurazione HTTP locale per il laboratorio "Una pagina da proteggere".
+LbUser_VA_VRules=enterprise.ars
+LbUser_VA_VReports=run/reports
+LbUser_OutIp=127.0.0.1
+LbUser_AsDaemon=false
+LbUser_Id_WhoAmI=VA
+LbUser_Initialize=127.0.0.1:35401
+LbUser_SVA_Listen=
+LbUser_FromVACommands=
+LbUser_Hy_VA_Sisters=
+LbUser_Hy_KAM_Children=
+LbUser_SecureVa=
+LbUser_VAObservedApps=
+LbUser_VA_GetAllHTTP=
+LbUser_VA_QueryFilters=
+LbUser_VA_HwAgentPort=35405
+LbUser_VA_HwAgentIp=127.0.0.1
+LbUser_VA_SwAgentPort=35406
+LbUser_VA_SwAgentIp=127.0.0.1
+LbUser_VA_AskForUrl=
+LbUser_VA_LocalSH_on=false
+LbUser_VA_LocalSH_HTTPMethods=GET|POST|HEAD|PUT|DELETE|CONNECT|OPTIONS|TRACE|PATCH
+LbUser_VA_TraceDomain=127.0.0.1:35407
+LbUser_VA_KAM_CommandPort=35408
+LbUser_VA_KAM_CommandIp=127.0.0.1
+LbUser_ListenIp=127.0.0.1
+LbUser_ListenPort=35400
+LbUser_VListenIpPort=127.0.0.1:35402
+LbUser_HowManyInstances=1
+LbUser_ThPoolSize=4
+LbUser_LspCode=enterprise.scm
+LbUser_LogFile=
+LbUser_NewCall=true
+LbUser_Rules=
+LbUser_BlockMessage=</code></pre><p>La configurazione indirizza le regole al file <code>enterprise.ars</code>, i report alla directory locale <code>run/reports</code>, imposta il listener HTTP su loopback e carica <code>enterprise.scm</code>. I campi vuoti sono lasciati tali dal profilo di laboratorio: non aggiungere valori senza una necessità verificata.</p>
+<h3><code>enterprise.ars</code></h3><pre><code>DEFINE IPS "blocca-pagina-riservata"
+    CONDITION http.url is "/riservata"
+    ACTION ANSWER 403 "Accesso negato"
+;
+
+DEFINE IPS "inoltra-pagina-pubblica"
+    CONDITION http.url is "/pubblica"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;
+
+DEFINE IPS "inoltra-contatori-laboratorio"
+    CONDITION http.url is "/__lab/state"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;</code></pre><p>La prima regola restituisce una risposta locale e non contatta il backend. Le altre due inoltrano solo il catalogo e l'endpoint di stato al server locale. Non è presente un inoltro generico.</p>
+<h3><code>enterprise.scm</code></h3><pre><code>;; Questo esercizio usa le azioni HTTP native: non richiede funzioni Scheme.
+;; La funzione seguente è un esempio Scheme locale che mostra una piccola
+;; trasformazione di testo; la policy ARS non la invoca.
+(define (etichetta-percorso percorso)
+  (string-append "Percorso richiesto: " percorso))</code></pre><p>Le regole ARS dell'esempio svolgono già tutte le azioni necessarie. Il file Scheme contiene una funzione dimostrativa, ma la policy non la richiama: modificarla non cambia l'esito delle richieste di questo laboratorio.</p>
+<h2>5 — Avvio e prova senza protezione</h2><p>Apri un terminale nella copia di <code>la radice del consolidato</code> e avvia il server di esempio. Rimane in primo piano e stampa ciascuna richiesta ricevuta; <kbd>Ctrl</kbd>+<kbd>C</kbd> lo arresta.</p><pre><code>cd labs/first-page
+./start-backend.sh</code></pre><p>Attendi <code>BACKEND_READY http://127.0.0.1:35410</code>. In un secondo terminale, dalla stessa directory, richiedi direttamente il percorso riservato e leggi i contatori:</p><pre><code>curl --noproxy '*' -i http://127.0.0.1:35410/riservata
+curl --noproxy '*' -i http://127.0.0.1:35410/pubblica
+curl --noproxy '*' -i http://127.0.0.1:35410/__lab/state</code></pre><p>Entrambi i percorsi restituiscono HTTP 200: il primo include il testo <code>Pagina riservata: il backend l'ha consegnata senza protezione.</code> L'endpoint di stato restituisce JSON, per esempio <code>{"/pubblica":1,"/riservata":1}</code>. Il numero cresce a ogni richiesta diretta a quei percorsi. Questa è la condizione che vogliamo correggere.</p>
+<h2>6 — Avvio di DCSSF e prova protetta</h2><p>Mantieni attivo il backend. In un altro terminale Linux, sempre dentro <code>labs/first-page/</code>, avvia DCSSF:</p><pre><code>./start-dcssf.sh</code></pre><p>Il launcher controlla l'immagine Docker, le porte e il backend, poi avvia il container in primo piano. Carica <code>enterprise.conf</code>, che seleziona <code>enterprise.ars</code> e <code>enterprise.scm</code>. Il mount Docker è limitato a questa cartella del laboratorio, visibile nel container come <code>/lab</code>; runtime e librerie Guile sono forniti dall'immagine di riferimento.</p><p>Nel secondo terminale invia le stesse richieste al listener DCSSF, poi rileggi lo stato direttamente dal backend:</p><pre><code>curl --noproxy '*' -i http://127.0.0.1:35400/riservata
+curl --noproxy '*' -i http://127.0.0.1:35400/pubblica
+curl --noproxy '*' -i http://127.0.0.1:35410/__lab/state</code></pre><p><code>/riservata</code> deve ricevere HTTP 403 e il corpo <code>Accesso negato</code>; il contatore resta invariato, prova che la richiesta non è arrivata al backend. <code>/pubblica</code> deve ricevere HTTP 200 con il testo prodotto dal server e incrementare il contatore <code>/pubblica</code>. Il confronto dei contatori distingue una risposta inoltrata da una risposta simile generata localmente.</p>
+<h2>7 — Errori comuni e correzione</h2><ul><li><strong>Porta occupata:</strong> esegui <code>./check-ports.sh</code>. Se una porta è in uso, individua e arresta solo il processo del laboratorio; non terminare processi estranei.</li><li><strong>Backend non raggiungibile:</strong> controlla che il primo terminale mostri <code>BACKEND_READY</code> e che il server sia sulla porta 35410.</li><li><strong>Immagine mancante:</strong> esegui <code>../../scripts/check-runtime-image.sh</code> dalla cartella del laboratorio. Segui le istruzioni di preparazione per scaricarla o caricarla dall'archivio predisposto.</li><li><strong>La pagina riservata incrementa il contatore:</strong> verifica che il client abbia chiamato il listener 35400, che <code>enterprise.conf</code> carichi <code>enterprise.ars</code> e che la regola esatta preceda ogni eventuale regola generale aggiunta.</li></ul>
+<h2>8 — Cleanup</h2><p>Nel terminale DCSSF premi <kbd>Ctrl</kbd>+<kbd>C</kbd>. Se il container è ancora attivo, da <code>labs/first-page/</code> esegui <code>./stop-dcssf.sh</code>; il comando arresta soltanto il container etichettato per questo laboratorio. Nel terminale backend premi <kbd>Ctrl</kbd>+<kbd>C</kbd>. Infine:</p><pre><code>./check-ports.sh</code></pre><p>Il risultato atteso è <code>PORTS_FREE</code>. Il lavoro è terminato quando il container è fermo, il backend non è più in ascolto e le porte del laboratorio sono libere.</p>
+<h2>9 — Considerazioni per un'installazione aziendale</h2><p>L'esercizio usa HTTP su loopback e serve a isolare il funzionamento delle regole. In un rilascio reale, pianifica terminazione TLS, certificati, segmentazione DMZ, regole firewall in entrambi i sensi, logging, monitoraggio, timeout e un piano di rollback. Prima di pubblicare il servizio, collauda le policy in staging con backend disponibile e indisponibile e verifica che gli header inoltrati siano accettati soltanto da proxy fidati.</p>
+<nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

@@ -1,0 +1,278 @@
+{
+  "cybersecurity": {
+    "va_port": 32641,
+    "control_base": 61240,
+    "services": [
+      {
+        "role": "webapp",
+        "port": 32741
+      }
+    ],
+    "tests": [
+      {
+        "name": "profile GET ammesso",
+        "method": "GET",
+        "path": "/security/profile",
+        "headers": {
+          "X-Correlation-ID": "cyber-1"
+        },
+        "status": 200,
+        "service": "webapp"
+      },
+      {
+        "name": "profile POST rifiutato",
+        "method": "POST",
+        "path": "/security/profile",
+        "headers": {
+          "X-Correlation-ID": "cyber-2"
+        },
+        "status": 405,
+        "blocked": true
+      },
+      {
+        "name": "admin senza ruolo rifiutato",
+        "method": "GET",
+        "path": "/security/admin",
+        "headers": {
+          "X-Correlation-ID": "cyber-3"
+        },
+        "status": 403,
+        "blocked": true
+      },
+      {
+        "name": "admin auditor ammesso",
+        "method": "GET",
+        "path": "/security/admin",
+        "headers": {
+          "X-Correlation-ID": "cyber-4",
+          "X-Lab-Role": "auditor"
+        },
+        "status": 200,
+        "service": "webapp"
+      },
+      {
+        "name": "marcatore demo bloccato",
+        "method": "POST",
+        "path": "/security/feedback",
+        "headers": {
+          "X-Correlation-ID": "cyber-5",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "comment=BLOCK-ME-DEMO",
+        "status": 403,
+        "blocked": true
+      },
+      {
+        "name": "feedback ordinario ammesso",
+        "method": "POST",
+        "path": "/security/feedback",
+        "headers": {
+          "X-Correlation-ID": "cyber-6",
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": "comment=ordinary",
+        "status": 200,
+        "service": "webapp"
+      }
+    ]
+  },
+  "health": {
+    "va_port": 32651,
+    "control_base": 61250,
+    "services": [
+      {
+        "role": "hospital",
+        "port": 32751
+      },
+      {
+        "role": "laboratory",
+        "port": 32752
+      },
+      {
+        "role": "records",
+        "port": 32753
+      }
+    ],
+    "workflow": {
+      "headers": {
+        "X-Lab-Authorization": "health-demo"
+      },
+      "phases": [
+        {
+          "path": "/health/referral",
+          "role": "hospital"
+        },
+        {
+          "path": "/health/lab-result",
+          "role": "laboratory"
+        },
+        {
+          "path": "/health/report-published",
+          "role": "records"
+        }
+      ],
+      "report": "HEALTH_FLOW_COMPLETE",
+      "report_file": "health_flow",
+      "timeout_path": "/health/abandon",
+      "timeout_report": "health_timeout",
+      "parallel_groups": [],
+      "outcomes": [],
+      "transaction_query": "tx",
+      "timeout_report_marker": "HEALTH_TIMEOUT"
+    },
+    "object_access": {
+      "path": "/health/record",
+      "query": "record_id",
+      "allowed": "SYN-001",
+      "denied": "SYN-999",
+      "authorization": {
+        "X-Lab-Authorization": "health-demo"
+      }
+    }
+  },
+  "supplychain": {
+    "va_port": 32661,
+    "control_base": 61260,
+    "services": [
+      {
+        "role": "customer",
+        "port": 32761
+      },
+      {
+        "role": "supplier",
+        "port": 32762
+      },
+      {
+        "role": "carrier",
+        "port": 32763
+      }
+    ],
+    "workflow": {
+      "headers": {
+        "X-Lab-Authorization": "supply-demo"
+      },
+      "phases": [
+        {
+          "path": "/supply/order",
+          "role": "customer"
+        }
+      ],
+      "parallel_groups": [
+        [
+          "/supply/accepted",
+          "/supply/compliance"
+        ]
+      ],
+      "outcomes": [
+        "/supply/delivered",
+        "/supply/exception"
+      ],
+      "report": "SUPPLY_FLOW_COMPLETE",
+      "report_file": "supply_flow",
+      "fallback_path": "/supply/manual-review",
+      "transaction_query": "tx",
+      "fallback_report_file": "supply_fallback",
+      "fallback_report_marker": "SUPPLY_MANUAL_REVIEW id=",
+      "outcome_roles": [
+        "carrier",
+        "carrier"
+      ],
+      "outcome_report_files": [
+        "supply_flow",
+        "supply_exception"
+      ],
+      "outcome_report_markers": [
+        "SUPPLY_FLOW_COMPLETE id=",
+        "SUPPLY_FLOW_EXCEPTION id="
+      ],
+      "route_roles": {
+        "/supply/order": "customer",
+        "/supply/accepted": "supplier",
+        "/supply/compliance": "customer",
+        "/supply/delivered": "carrier",
+        "/supply/exception": "carrier",
+        "/supply/manual-review": "supplier"
+      },
+      "parallel_roles": {
+        "/supply/accepted": "supplier",
+        "/supply/compliance": "customer"
+      },
+      "primary_report_file": "supply_primary",
+      "primary_report_marker": "SUPPLY_PRIMARY_ACCEPTED id="
+    },
+    "parameter_guard": {
+      "path": "/supply/order",
+      "query": "supplier",
+      "allowed": "SUP-001",
+      "denied": "SUP-999",
+      "authorization": {
+        "X-Lab-Authorization": "supply-demo"
+      },
+      "correlation_id": "doc002-supplier-guard"
+    }
+  },
+  "finance": {
+    "va_port": 32671,
+    "control_base": 61270,
+    "services": [
+      {
+        "role": "customer",
+        "port": 32771
+      },
+      {
+        "role": "intermediary",
+        "port": 32772
+      },
+      {
+        "role": "authorizer",
+        "port": 32773
+      }
+    ],
+    "workflow": {
+      "headers": {
+        "X-Lab-Authorization": "finance-demo"
+      },
+      "phases": [
+        {
+          "path": "/finance/payment",
+          "role": "customer"
+        },
+        {
+          "path": "/finance/validated",
+          "role": "intermediary"
+        }
+      ],
+      "outcomes": [
+        "/finance/approved",
+        "/finance/denied"
+      ],
+      "report": "FINANCE_APPROVED",
+      "report_file": "finance_approved",
+      "timeout_path": "/finance/abandon",
+      "timeout_report": "finance_timeout",
+      "parallel_groups": [],
+      "transaction_query": "tx",
+      "timeout_report_marker": "FINANCE_TIMEOUT",
+      "outcome_report_files": [
+        "finance_approved",
+        "finance_denied"
+      ],
+      "outcome_report_markers": [
+        "FINANCE_APPROVED id=",
+        "FINANCE_DENIED id="
+      ],
+      "outcome_roles": [
+        "authorizer",
+        "authorizer"
+      ]
+    },
+    "replay": {
+      "path": "/finance/payment",
+      "correlation_id": "doc002-replay",
+      "authorization": {
+        "X-Lab-Authorization": "finance-demo"
+      },
+      "status": 409
+    }
+  }
+}

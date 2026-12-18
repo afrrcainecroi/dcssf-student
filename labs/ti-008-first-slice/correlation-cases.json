@@ -1,0 +1,77 @@
+{
+  "fixture_id": "DCSSF-TI-008-001",
+  "status": "contract-only-not-runtime-executable",
+  "notice": "Cases below describe the boundary contract. No TI bundle reader, inventory correlator, or event injector is implemented by this fixture.",
+  "scenario": {
+    "asset_id": "lab-log4j-vulnerable-01",
+    "asset_class": "isolated synthetic Java web application",
+    "declared_component": "Apache Log4j 2.14.1",
+    "cve_id": "CVE-2021-44228",
+    "kev_fact": "known_exploited=true",
+    "epss_role": "context-only; does not establish asset exposure or trigger mitigation",
+    "observed_event_contract": {
+      "event_id": "lab-exploit-attempt-01",
+      "asset_id": "lab-log4j-vulnerable-01",
+      "cve_id": "CVE-2021-44228",
+      "observation": "synthetic exploit attempt accepted by a lab sensor"
+    }
+  },
+  "cases": [
+    {
+      "id": "positive-kev-asset-event",
+      "asset": "lab-log4j-vulnerable-01",
+      "inventory_component": "Apache Log4j 2.14.1",
+      "kev_cve": "CVE-2021-44228",
+      "event_asset": "lab-log4j-vulnerable-01",
+      "event_cve": "CVE-2021-44228",
+      "expected_vr": "correlated positive",
+      "expected_ar": "apply lab mitigation"
+    },
+    {
+      "id": "negative-no-kev-membership",
+      "asset": "lab-log4j-vulnerable-01",
+      "inventory_component": "Apache Log4j 2.14.1",
+      "kev_cve": null,
+      "event_asset": "lab-log4j-vulnerable-01",
+      "event_cve": "CVE-2021-44228",
+      "expected_vr": "no TI-qualified correlation",
+      "expected_ar": "unchanged"
+    },
+    {
+      "id": "negative-different-cve",
+      "asset": "lab-log4j-vulnerable-01",
+      "inventory_component": "Apache Log4j 2.14.1",
+      "kev_cve": "CVE-2021-44228",
+      "event_asset": "lab-log4j-vulnerable-01",
+      "event_cve": "CVE-2021-99999",
+      "expected_vr": "no correlation",
+      "expected_ar": "unchanged"
+    },
+    {
+      "id": "negative-no-cross-asset-link",
+      "asset": "lab-log4j-patched-02",
+      "inventory_component": "Apache Log4j 2.17.1",
+      "kev_cve": "CVE-2021-44228",
+      "event_asset": "lab-log4j-vulnerable-01",
+      "event_cve": "CVE-2021-44228",
+      "expected_vr": "no correlation for lab-log4j-patched-02",
+      "expected_ar": "patched asset remains unchanged"
+    },
+    {
+      "id": "negative-no-observed-event",
+      "asset": "lab-log4j-vulnerable-01",
+      "inventory_component": "Apache Log4j 2.14.1",
+      "kev_cve": "CVE-2021-44228",
+      "event_asset": null,
+      "event_cve": null,
+      "expected_vr": "no event correlation",
+      "expected_ar": "unchanged"
+    },
+    {
+      "id": "restore-state",
+      "precondition": "mitigation was applied by the positive case",
+      "action": "DISABLE mitigation IPS or SET_VAR_OF_AR to recorded baseline",
+      "expected": "original lab behavior restored; no other asset state changed"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+// DCSSF-DOC-011A guided two-service workflow mitigation fixture.
+// Query transaction IDs partition detection state; they are NOT identities.
+define dictionary enterprise_quarantine = {};
+define urlset service_a_urls = { /flow/start };
+define urlset service_b_urls = { /flow/commit };
+
+// Require a transaction key for all workflow inputs; never infer user role from it.
+DEFINE IPS "REQUIRE_TX"
+    CONDITION
+        http.url is in service_a_urls
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+DEFINE IPS "REQUIRE_TX_B"
+    CONDITION
+        http.url is in service_b_urls
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+
+// A completed hostile sequence affects only subsequent protected requests.
+DEFINE IPS "REQUIRE_TX_PROTECTED"
+    CONDITION http.url is "/flow/protected"
+        NOT EXISTS http.query["tx"]
+    ACTION ANSWER 400 "TX_REQUIRED"
+;
+DEFINE IPS "IPS_DENY_QUARANTINED_TX"
+    CONDITION
+        http.url is "/flow/protected"
+        enterprise_quarantine[http.query["tx"]] is TRUE
+    ACTION ANSWER 403 "IPS_QUARANTINED"
+;
+DEFINE IPS "IPS_RESET_TX"
+    CONDITION http.url is "/flow/reset"
+        EXISTS http.query["tx"]
+    ACTION SET enterprise_quarantine[http.query["tx"]] = FALSE
+        ANSWER 200 "TX_RESET"
+;
+
+// Initial IPS protection and forwarding to two distinct cooperating services.
+DEFINE IPS "ROUTE_SERVICE_A"
+    CONDITION http.url is in service_a_urls
+        EXISTS http.query["tx"]
+    ACTION tcp.redirect "127.0.0.1:32781"
+;
+DEFINE IPS "ROUTE_SERVICE_B"
+    CONDITION http.url is in service_b_urls
+        EXISTS http.query["tx"]
+    ACTION tcp.redirect "127.0.0.1:32782"
+;
+DEFINE IPS "ROUTE_PROTECTED"
+    CONDITION http.url is "/flow/protected"
+        EXISTS http.query["tx"]
+    ACTION tcp.redirect "127.0.0.1:32781"
+;
+
+// IDS: two ordered, distinct HTTP sends with the same explicit query transaction key.
+// VAR belongs to this IDS instance; matching the key is explicit and mandatory.
+DEFINE IDS "IDS_CORRELATE_START_COMMIT"
+    TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/start"
+        EXISTS http.query["tx"]
+    VAR
+        tx = http.query["tx"]
+    NEXT
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/flow/commit"
+        http.query["tx"] is tx
+    ACTION
+        SET enterprise_quarantine[tx] = TRUE
+        REPORT enterprise_ids_ips { CAT { "QUARANTINED_TX=", tx } }
+;

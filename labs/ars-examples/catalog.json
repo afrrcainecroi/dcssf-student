@@ -1,0 +1,2505 @@
+{
+  "version": 1,
+  "runtime_image": "francoarcieri/dcssf:07.05",
+  "backend_port": 32950,
+  "categories": {
+    "ips": {
+      "va_port": 35000,
+      "control_port": 35001,
+      "hw_agent_port": 35006,
+      "sw_agent_port": 35007,
+      "trace_port": 35008,
+      "kam_port": 35009
+    },
+    "set-ip": {
+      "va_port": 35020,
+      "control_port": 35021,
+      "hw_agent_port": 35026,
+      "sw_agent_port": 35027,
+      "trace_port": 35028,
+      "kam_port": 35029
+    },
+    "urlset": {
+      "va_port": 35040,
+      "control_port": 35041,
+      "hw_agent_port": 35046,
+      "sw_agent_port": 35047,
+      "trace_port": 35048,
+      "kam_port": 35049
+    },
+    "dictionary": {
+      "va_port": 35060,
+      "control_port": 35061,
+      "hw_agent_port": 35066,
+      "sw_agent_port": 35067,
+      "trace_port": 35068,
+      "kam_port": 35069
+    },
+    "ids": {
+      "va_port": 35080,
+      "control_port": 35081,
+      "hw_agent_port": 35086,
+      "sw_agent_port": 35087,
+      "trace_port": 35088,
+      "kam_port": 35089
+    },
+    "operators": {
+      "va_port": 35100,
+      "control_port": 35101,
+      "hw_agent_port": 35106,
+      "sw_agent_port": 35107,
+      "trace_port": 35108,
+      "kam_port": 35109
+    },
+    "cooperation": {
+      "va_port": 35120,
+      "control_port": 35121,
+      "hw_agent_port": 35126,
+      "sw_agent_port": 35127,
+      "trace_port": 35128,
+      "kam_port": 35129
+    }
+  },
+  "examples": [
+    {
+      "id": "IPS-01",
+      "category": "ips",
+      "title": "URL esatto",
+      "goal": "Negare un path esatto prima dell’upstream.",
+      "rule": "DEFINE IPS \"ex_ips_01\"\n    CONDITION http.url is \"/ex/ips/url\"\n    ACTION ANSWER 403 \"IPS-01-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/url",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "IPS-01-DENY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "403; nessun incremento backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-02",
+      "category": "ips",
+      "title": "Metodo richiesto",
+      "goal": "Distinguere metodo ammesso e non ammesso.",
+      "rule": "DEFINE IPS \"ex_ips_02\"\n    CONDITION http.url is \"/ex/ips/method\"\n        NOT http.method is HTTP.POST\n    ACTION ANSWER 405 \"IPS-02-POST-REQUIRED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/method",
+          "status": 405,
+          "method": "GET",
+          "body_contains": "POST-REQUIRED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "405 per GET; nessun backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-03",
+      "category": "ips",
+      "title": "Header assente",
+      "goal": "Usare EXISTS per distinguere header mancante.",
+      "rule": "DEFINE IPS \"ex_ips_03\"\n    CONDITION http.url is \"/ex/ips/header-required\"\n        NOT EXISTS http.header[\"X-Lab-Token\"]\n    ACTION ANSWER 400 \"IPS-03-HEADER-REQUIRED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/header-required",
+          "status": 400,
+          "method": "GET",
+          "body_contains": "HEADER-REQUIRED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "400 e backend invariato.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/cybersecurity.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-04",
+      "category": "ips",
+      "title": "Valore header",
+      "goal": "Controllare il valore di un header demo.",
+      "rule": "DEFINE IPS \"ex_ips_04\"\n    CONDITION http.url is \"/ex/ips/header-value\"\n        NOT http.header[\"X-Lab-Token\"] is \"demo\"\n    ACTION ANSWER 403 \"IPS-04-HEADER-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/header-value",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "HEADER-DENY",
+          "backend_delta": 0,
+          "headers": {
+            "X-Lab-Token": "wrong"
+          }
+        },
+        {
+          "path": "/ex/ips/header-value",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "headers": {
+            "X-Lab-Token": "demo"
+          }
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "wrong → 403/no forward; demo → backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/cybersecurity.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "diagnosis_note": "Il generico forwarding è dichiarato dopo la regola di deny. Le chiavi header sono normalizzate dal producer HTTP; il valore \"demo\" resta un confronto esatto. La qualificazione runtime della correzione è in attesa dell’operatore."
+    },
+    {
+      "id": "IPS-05",
+      "category": "ips",
+      "title": "Query obbligatoria",
+      "goal": "Rifiutare query key assente.",
+      "rule": "DEFINE IPS \"ex_ips_05\"\n    CONDITION http.url is \"/ex/ips/query-required\"\n        NOT EXISTS http.query[\"mode\"]\n    ACTION ANSWER 400 \"IPS-05-QUERY-REQUIRED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/query-required",
+          "status": 400,
+          "method": "GET",
+          "body_contains": "QUERY-REQUIRED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "400; nessun inoltro.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/lab-01-enterprise-api-waf/index.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-06",
+      "category": "ips",
+      "title": "Query allowlist",
+      "goal": "Negare un valore non ammesso mantenendo valido SUP-001.",
+      "rule": "DEFINE IPS \"ex_ips_06\"\n    CONDITION http.url is \"/ex/ips/query-value\"\n        EXISTS http.query[\"supplier\"]\n        NOT http.query[\"supplier\"] is \"SUP-001\"\n    ACTION ANSWER 403 \"IPS-06-SUPPLIER-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/query-value?supplier=SUP-999",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "SUPPLIER-DENY",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/ips/query-value?supplier=SUP-001",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "SUP-999 → 403; SUP-001 → backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/supplychain.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "diagnosis_note": "La regola di deny precede il forwarding generico. Il producer separa la query e decodifica i valori; i valori SUP-999 e SUP-001 del test non hanno caratteri escapati. La qualificazione runtime della correzione è in attesa dell’operatore."
+    },
+    {
+      "id": "IPS-07",
+      "category": "ips",
+      "title": "Risposta HTTP locale",
+      "goal": "Impostare status e body espliciti.",
+      "rule": "DEFINE IPS \"ex_ips_07\"\n    CONDITION http.url is \"/ex/ips/answer\"\n    ACTION ANSWER 418 \"IPS-07-TEAPOT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/answer",
+          "status": 418,
+          "method": "GET",
+          "body_contains": "IPS-07-TEAPOT",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "Status 418 e marker nel body.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-08",
+      "category": "ips",
+      "title": "EXISTS presente",
+      "goal": "Rispondere solo quando una query key esiste.",
+      "rule": "DEFINE IPS \"ex_ips_08\"\n    CONDITION http.url is \"/ex/ips/exists\"\n        EXISTS http.query[\"flag\"]\n    ACTION ANSWER 202 \"IPS-08-PRESENT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/exists?flag=",
+          "status": 202,
+          "method": "GET",
+          "body_contains": "PRESENT",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "Una chiave vuota ma presente deve essere distinta dalla chiave assente; verificare sul runtime.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/lab-01-enterprise-api-waf/index.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-09",
+      "category": "ips",
+      "title": "Condizioni congiunte",
+      "goal": "Richiedere URL e POST nella stessa IPS.",
+      "rule": "DEFINE IPS \"ex_ips_09\"\n    CONDITION http.url is \"/ex/ips/and\"\n        http.method is HTTP.POST\n    ACTION ANSWER 202 \"IPS-09-POST-MATCH\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/and",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/ips/and",
+          "status": 202,
+          "method": "POST",
+          "body_contains": "POST-MATCH",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "GET non matcha la IPS e passa al forward; POST riceve 202.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "diagnosis_note": "La regola specifica URL+POST precede il forwarding generico. I predicati nella condizione sono congiunti sulla stessa richiesta; GET prosegue, POST riceve la risposta inline. La qualificazione runtime della correzione è in attesa dell’operatore."
+    },
+    {
+      "id": "IPS-10",
+      "category": "ips",
+      "title": "Priorità deny specifico",
+      "goal": "Mettere il deny prima del forward URLSET generale.",
+      "rule": "DEFINE IPS \"ex_ips_10_deny\"\n    CONDITION http.url is \"/ex/ips/public/admin\"\n    ACTION ANSWER 403 \"IPS-10-SPECIFIC-DENY\"\n;\nDEFINE IPS \"ex_ips_10_general\"\n    CONDITION http.url is \"/ex/ips/public/admin\"\n        http.url is in ex_ips_public\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/public/admin",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "SPECIFIC-DENY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "La prima IPS applicabile impedisce l’upstream.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-11",
+      "category": "ips",
+      "title": "Body form",
+      "goal": "Ispezionare un campo body form con valore controllato.",
+      "rule": "DEFINE IPS \"ex_ips_11\"\n    CONDITION http.url is \"/ex/ips/body\"\n        http.data[\"comment\"] is \"BLOCK-DEMO\"\n    ACTION ANSWER 403 \"IPS-11-BODY-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/body",
+          "status": 403,
+          "method": "POST",
+          "body": "comment=BLOCK-DEMO",
+          "body_contains": "BODY-DENY",
+          "backend_delta": 0,
+          "headers": {
+            "Content-Type": "application/x-www-form-urlencoded"
+          }
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "Il body marker riceve 403 e non raggiunge backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/lab-01-enterprise-api-waf/index.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IPS-12",
+      "category": "ips",
+      "title": "Forwarding selettivo",
+      "goal": "Inoltrare solo GET a una route ammessa.",
+      "rule": "DEFINE IPS \"ex_ips_12\"\n    CONDITION http.url is \"/ex/ips/forward\"\n        http.method is HTTP.GET\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ips/forward",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "Categoria isolata; backend sintetico loopback se il caso effettua forwarding.",
+      "expected": "GET raggiunge il backend loopback.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ips/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "SET-01",
+      "category": "set-ip",
+      "title": "SET membership positivo",
+      "goal": "Rifiutare una stringa presente nel SET.",
+      "rule": "DEFINE IPS \"ex_set_01\"\n    CONDITION http.url is \"/ex/set/static\"\n        http.query[\"client\"] is in sx_block\n    ACTION ANSWER 403 \"SET-01-BLOCKED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/set/static?client=blocked",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "SET-01-BLOCKED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Membership positiva → 403.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/lab-02-auth-abuse/index.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "SET-02",
+      "category": "set-ip",
+      "title": "SET membership negativo",
+      "goal": "Consentire il valore che non appartiene al SET.",
+      "rule": "DEFINE IPS \"ex_set_02_deny\"\n    CONDITION http.url is \"/ex/set/nonmember\"\n        http.query[\"client\"] is in sx_block\n    ACTION ANSWER 403 \"SET-02-UNEXPECTED\"\n;\nDEFINE IPS \"ex_set_02_route\"\n    CONDITION http.url is \"/ex/set/nonmember\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/set/nonmember?client=known-good",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Valore non membro → route backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "SET-03",
+      "category": "set-ip",
+      "title": "ADD poi membership",
+      "goal": "Aggiungere un valore e usarlo da una richiesta successiva.",
+      "rule": "DEFINE IPS \"ex_set_03_add_route\"\n    CONDITION http.url is \"/ex/set/add\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_set_03_add\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/set/add\"\n    ACTION ADD http.query[\"client\"] TO SET sx_mutable\n        REPORT set_03 { \"SET-03-ADDED\" }\n;\nDEFINE IPS \"ex_set_03_deny\"\n    CONDITION http.url is \"/ex/set/add-check\"\n        http.query[\"client\"] is in sx_mutable\n    ACTION ANSWER 403 \"SET-03-MEMBER\"\n;\nDEFINE IPS \"ex_set_03_route\"\n    CONDITION http.url is \"/ex/set/add-check\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/set/add?client=case03",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "set_03",
+            "marker": "SET-03-ADDED",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/set/add-check?client=case03",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "SET-03-MEMBER",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "La richiesta viene inoltrata; la IDS modifica il SET dall’Observation e produce un report. Solo dopo tale report la richiesta successiva verifica membership.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ips.html",
+      "status": "STATICALLY CHECKED",
+      "rule_note": "Le azioni ADD/DEL da http.query sono eseguite dalla IDS sull’Observation net.send; l’IPS inoltra la richiesta. Il runner attende il report fresco prima del controllo successivo.",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "qualification_note": "La mutazione asincrona e la sua visibilità alla successiva IPS restano da qualificare runtime sulla build installata."
+    },
+    {
+      "id": "SET-04",
+      "category": "set-ip",
+      "title": "DEL poi membership",
+      "goal": "Verificare che il membro iniziale sia bloccato, rimuoverlo tramite IDS e verificare che una richiesta successiva raggiunga il backend.",
+      "rule": "DEFINE IPS \"ex_set_04_del_route\"\n    CONDITION http.url is \"/ex/set/remove\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_set_04_del\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/set/remove\"\n        http.query[\"client\"] is \"remove-me\"\n    ACTION DEL http.query[\"client\"] FROM SET sx_remove\n        REPORT set_04 { \"SET-04-REMOVED\" }\n;\nDEFINE IPS \"ex_set_04_deny\"\n    CONDITION http.url is \"/ex/set/remove-check\"\n        http.query[\"client\"] is in sx_remove\n    ACTION ANSWER 403 \"SET-04-STILL-BLOCKED\"\n;\nDEFINE IPS \"ex_set_04_route\"\n    CONDITION http.url is \"/ex/set/remove-check\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/set/remove-check?client=remove-me",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "SET-04-STILL-BLOCKED",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/set/remove?client=remove-me",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "set_04",
+            "marker": "SET-04-REMOVED",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/set/remove-check?client=remove-me",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Stato iniziale: il membro è presente e l’IPS risponde 403 senza forwarding. Dopo DEL via IDS e il report fresco SET-04-REMOVED, il membro è assente: la successiva IPS di deny non corrisponde e la route inoltra la richiesta al backend.",
+      "variant": "Ripetere la mutazione con client diverso: la IDS non deve rimuovere remove-me; mantenere questo caso come variante da qualificare separatamente.",
+      "lab": "../labs/ips.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "rule_note": "SET-04-STILL-BLOCKED è il marker negativo per il caso in cui il valore resti nel SET. Dopo il report della IDS, l’assenza di quel marker e il delta backend 1 dimostrano l’effetto osservato di DEL sulla richiesta successiva.",
+      "qualification_note": "La run aa0d65bf7d0543dc9ba5385139ff2b4f ha osservato report SET-04-REMOVED e forwarding della richiesta successiva; questo concorda con la semantica DelItem/CheckItem nel sorgente. Il nuovo controllo iniziale e l’intera sequenza a tre step devono comunque essere riqualificati dall’operatore."
+    },
+    {
+      "id": "SET-05",
+      "category": "set-ip",
+      "title": "SET vuoto",
+      "goal": "Verificare il caso negativo di membership su insieme vuoto.",
+      "rule": "DEFINE IPS \"ex_set_05_deny\"\n    CONDITION http.url is \"/ex/set/empty\"\n        http.query[\"client\"] is in sx_empty\n    ACTION ANSWER 403 \"SET-05-UNEXPECTED\"\n;\nDEFINE IPS \"ex_set_05_route\"\n    CONDITION http.url is \"/ex/set/empty\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/set/empty?client=any",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "SET vuoto non contiene il valore; route continua.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IP-01",
+      "category": "set-ip",
+      "title": "IPSET host IPv4",
+      "goal": "Confrontare l’IP sorgente esatto, con porta wildcard implicita.",
+      "rule": "DEFINE IPS \"ex_ip_01\"\n    CONDITION http.url is \"/ex/ip/exact\"\n        net.ipsrc is in sx_ip_exact\n    ACTION ANSWER 200 \"IP-01-EXACT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ip/exact",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "IP-01-EXACT",
+          "backend_delta": 0,
+          "source_port": 34101
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "127.0.0.1 deve matchare l’host IP; runtime richiesto.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/ipset.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IP-02",
+      "category": "set-ip",
+      "title": "IPSET wildcard IPv4",
+      "goal": "Provare wildcard per ottetto sul loopback sintetico.",
+      "rule": "DEFINE IPS \"ex_ip_02\"\n    CONDITION http.url is \"/ex/ip/wild\"\n        net.ipsrc is in sx_ip_wild\n    ACTION ANSWER 200 \"IP-02-WILDCARD\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ip/wild",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "IP-02-WILDCARD",
+          "backend_delta": 0,
+          "source_port": 34102
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Il prefisso 127.0.0.* deve matchare il client loopback.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/ipset.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IP-03",
+      "category": "set-ip",
+      "title": "IPSET wildcard ampio",
+      "goal": "Confrontare wildcard in tutti gli ottetti.",
+      "rule": "DEFINE IPS \"ex_ip_03\"\n    CONDITION http.url is \"/ex/ip/all-wild\"\n        net.ipsrc is in sx_ip_other_wild\n    ACTION ANSWER 200 \"IP-03-ALL-WILDCARD\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ip/all-wild",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "IP-03-ALL-WILDCARD",
+          "backend_delta": 0,
+          "source_port": 34103
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Test discriminante del wildcard IP completo.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/ipset.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IP-04",
+      "category": "set-ip",
+      "title": "Porta esatta",
+      "goal": "Usare una porta sorgente fissata e confrontarla con IPSET.",
+      "rule": "DEFINE IPS \"ex_ip_04\"\n    CONDITION http.url is \"/ex/ip/port-match\"\n        net.ipsrc is in sx_port_match\n    ACTION ANSWER 200 \"IP-04-PORT-MATCH\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ip/port-match",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "IP-04-PORT-MATCH",
+          "backend_delta": 0,
+          "source_port": 34108
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "La sorgente client usa porta 34108; qualificare la forma net.ipsrc.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/ipset.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IP-05",
+      "category": "set-ip",
+      "title": "Porta diversa",
+      "goal": "Dimostrare il rifiuto quando l’IP coincide ma la porta non combacia.",
+      "rule": "DEFINE IPS \"ex_ip_05\"\n    CONDITION http.url is \"/ex/ip/port-miss\"\n        net.ipsrc is in sx_port_miss\n    ACTION ANSWER 403 \"IP-05-PORT-MISS\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ip/port-miss",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "IP-05-PORT-MISS",
+          "backend_delta": 0,
+          "source_port": 34109
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Porta 34109 non deve corrispondere alla 34110.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/ipset.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "set-ip/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-01",
+      "category": "urlset",
+      "title": "URLSET exact",
+      "goal": "Riconoscere il path esatto in URLSET.",
+      "rule": "DEFINE IPS \"ex_url_01\"\n    CONDITION http.url is \"/ex/url/exact\"\n        http.url is in ux_exact\n    ACTION ANSWER 200 \"URL-01-EXACT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/url/exact",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "URL-01-EXACT",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Match esatto.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-02",
+      "category": "urlset",
+      "title": "URLSET wildcard",
+      "goal": "Confrontare una discendenza path con wildcard finale.",
+      "rule": "DEFINE IPS \"ex_url_02\"\n    CONDITION http.url is \"/ex/url/tree/item\"\n        http.url is in ux_tree\n    ACTION ANSWER 200 \"URL-02-TREE\"\n;",
+      "steps": [
+        {
+          "path": "/ex/url/tree/item",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "URL-02-TREE",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Il path figlio deve matchare il pattern URLSET; runtime richiesto.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-03",
+      "category": "urlset",
+      "title": "URLSET allowlist negativa",
+      "goal": "Rifiutare un path fuori dalla allowlist.",
+      "rule": "DEFINE IPS \"ex_url_03_deny\"\n    CONDITION http.url is \"/ex/url/not-allowed\"\n        NOT http.url is in ux_allow\n    ACTION ANSWER 403 \"URL-03-NOT-ALLOWED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/url/not-allowed",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "URL-03-NOT-ALLOWED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Il path non membro riceve 403.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-04",
+      "category": "urlset",
+      "title": "URLSET denylist",
+      "goal": "Negare una gerarchia di path privati.",
+      "rule": "DEFINE IPS \"ex_url_04\"\n    CONDITION http.url is \"/ex/url/private/records\"\n        http.url is in ux_deny\n    ACTION ANSWER 403 \"URL-04-PRIVATE\"\n;",
+      "steps": [
+        {
+          "path": "/ex/url/private/records",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "URL-04-PRIVATE",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Path sotto private/ matcha denylist.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/health.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-05",
+      "category": "urlset",
+      "title": "Riuso allowlist A",
+      "goal": "Usare ux_reuse per consentire alpha.",
+      "rule": "DEFINE IPS \"ex_url_05\"\n    CONDITION http.url is \"/ex/url/alpha\"\n        http.url is in ux_reuse\n    ACTION ANSWER 201 \"URL-05-ALPHA\"\n;",
+      "steps": [
+        {
+          "path": "/ex/url/alpha",
+          "status": 201,
+          "method": "GET",
+          "body_contains": "URL-05-ALPHA",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Primo consumer dello stesso URLSET.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-06",
+      "category": "urlset",
+      "title": "Riuso allowlist B",
+      "goal": "Usare la stessa collezione in un’altra regola.",
+      "rule": "DEFINE IPS \"ex_url_06\"\n    CONDITION http.url is \"/ex/url/beta\"\n        http.url is in ux_reuse\n    ACTION ANSWER 202 \"URL-06-BETA\"\n;",
+      "steps": [
+        {
+          "path": "/ex/url/beta",
+          "status": 202,
+          "method": "GET",
+          "body_contains": "URL-06-BETA",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Secondo consumer riusa ux_reuse.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/waf.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-07",
+      "category": "urlset",
+      "title": "Query e URL/URI",
+      "goal": "Registrare URL, URI e query quando arrivano insieme; non presupporre equivalenza.",
+      "rule": "DEFINE IDS \"ex_url_07_probe\"\n    CONDITION http.url is \"/ex/url/query\"\n    ACTION REPORT url_query_probe { FORMAT { \"URL={};URI={};Q={}\", http.url, http.uri, http.query[\"q\"] } }\n;",
+      "steps": [
+        {
+          "path": "/ex/url/query?q=a%2Fb",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Il test conserva l’Observation per ispezione; la regola non codifica un oracle URL/URI/query prima della verifica Language.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/observables.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "report": {
+        "file": "url_query_probe",
+        "marker": "URL=",
+        "timeout_seconds": 4
+      },
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "URL-08",
+      "category": "urlset",
+      "title": "Path percent-encoded",
+      "goal": "Preparare un caso discriminante per slash encoded e normalizzazione.",
+      "rule": "DEFINE IDS \"ex_url_08_probe\"\n    CONDITION http.url is \"/ex/url/encoded\"\n    ACTION REPORT url_encoded_probe { FORMAT { \"URL={};URI={}\", http.url, http.uri } }\n;",
+      "steps": [
+        {
+          "path": "/ex/url/%2Fencoded",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Registrare osservabili grezzi. Corrispondenza e normalizzazione percent-encoding restano da qualificare.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/observables.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "urlset/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "report": {
+        "file": "url_encoded_probe",
+        "marker": "URL=",
+        "timeout_seconds": 4
+      },
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-01",
+      "category": "dictionary",
+      "title": "Valore TRUE",
+      "goal": "Leggere una chiave booleana inizializzata.",
+      "rule": "DEFINE IPS \"ex_dict_01\"\n    CONDITION http.url is \"/ex/dict/true\"\n        dx_values[\"true\"] is TRUE\n    ACTION ANSWER 200 \"DICT-01-TRUE\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/true",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-01-TRUE",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "TRUE tipizzato corrisponde a TRUE.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-02",
+      "category": "dictionary",
+      "title": "Valore FALSE",
+      "goal": "Distinguere FALSE da una chiave assente.",
+      "rule": "DEFINE IPS \"ex_dict_02\"\n    CONDITION http.url is \"/ex/dict/false\"\n        dx_values[\"false\"] is FALSE\n    ACTION ANSWER 200 \"DICT-02-FALSE\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/false",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-02-FALSE",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "FALSE esplicito matcha; la chiave esiste.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-03",
+      "category": "dictionary",
+      "title": "Chiave assente",
+      "goal": "Usare EXISTS negativo su una chiave assente.",
+      "rule": "DEFINE IPS \"ex_dict_03\"\n    CONDITION http.url is \"/ex/dict/absent\"\n        NOT dx_delete[\"absent\"] EXISTS\n    ACTION ANSWER 200 \"DICT-03-ABSENT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/absent",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-03-ABSENT",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "La chiave non presente è distinguibile; verificare grammar/runtime.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-04",
+      "category": "dictionary",
+      "title": "SET booleano",
+      "goal": "Scrivere una chiave condivisa e leggerla nella richiesta seguente.",
+      "rule": "DEFINE IPS \"ex_dict_04_set\"\n    CONDITION http.url is \"/ex/dict/set\"\n    ACTION SET dx_mutable[\"key\"] = TRUE\n        ANSWER 200 \"DICT-04-SET\"\n;\nDEFINE IPS \"ex_dict_04_check\"\n    CONDITION http.url is \"/ex/dict/check\"\n        dx_mutable[\"key\"] is TRUE\n    ACTION ANSWER 200 \"DICT-04-READ\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/set",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "DICT-04-SET",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/dict/check",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-04-READ",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "SET visibile alla IPS successiva.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ips.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-05",
+      "category": "dictionary",
+      "title": "SET FALSE",
+      "goal": "Aggiornare TRUE a FALSE e verificare il valore nuovo.",
+      "rule": "DEFINE IPS \"ex_dict_05_set\"\n    CONDITION http.url is \"/ex/dict/false-set\"\n    ACTION SET dx_mutable[\"key\"] = FALSE\n        ANSWER 200 \"DICT-05-SET\"\n;\nDEFINE IPS \"ex_dict_05_check\"\n    CONDITION http.url is \"/ex/dict/false-check\"\n        dx_mutable[\"key\"] is FALSE\n    ACTION ANSWER 200 \"DICT-05-FALSE\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/false-set",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "DICT-05-SET",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/dict/false-check",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-05-FALSE",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Valore aggiornato è falso.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-06",
+      "category": "dictionary",
+      "title": "Contatore dimostrativo",
+      "goal": "Incrementare una entry numerica, citando la fixture typed expressions.",
+      "rule": "DEFINE IPS \"ex_dict_06_inc\"\n    CONDITION http.url is \"/ex/dict/count\"\n    ACTION SET dx_values[\"counter\"] = dx_values[\"counter\"] + 1\n        ANSWER 200 \"DICT-06-INCREMENTED\"\n;\nDEFINE IPS \"ex_dict_06_check\"\n    CONDITION http.url is \"/ex/dict/count-check\"\n        dx_values[\"counter\"] IS 1\n    ACTION ANSWER 200 \"DICT-06-ONE\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/count",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "INCREMENTED",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/dict/count-check",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-06-ONE",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Un incremento sequenziale porta il valore da 0 a 1.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-07",
+      "category": "dictionary",
+      "title": "Cancellazione con UNDEFINED",
+      "goal": "Rimuovere entry con UNDEFINED e distinguere da NULL.",
+      "rule": "DEFINE IPS \"ex_dict_07_delete\"\n    CONDITION http.url is \"/ex/dict/delete\"\n    ACTION SET dx_delete[\"key\"] = UNDEFINED\n        ANSWER 200 \"DICT-07-DELETED\"\n;\nDEFINE IPS \"ex_dict_07_check\"\n    CONDITION http.url is \"/ex/dict/delete-check\"\n        NOT dx_delete[\"key\"] EXISTS\n    ACTION ANSWER 200 \"DICT-07-ABSENT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/delete",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "DELETED",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/dict/delete-check",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ABSENT",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "UNDEFINED rimuove la chiave secondo la fixture shared-values.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-08",
+      "category": "dictionary",
+      "title": "IDS scrive, IPS legge",
+      "goal": "Scrivere da IDS e consumare nella richiesta successiva.",
+      "rule": "DEFINE IPS \"ex_dict_08_route\"\n    CONDITION http.url is \"/ex/dict/ids-set\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_dict_08_writer\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/dict/ids-set\"\n    ACTION SET dx_ids[\"seen\"] = TRUE\n        REPORT dict_ids_writer { \"DICT-08-WRITTEN\" }\n;\nDEFINE IPS \"ex_dict_08_reader\"\n    CONDITION http.url is \"/ex/dict/ids-check\"\n        dx_ids[\"seen\"] is TRUE\n    ACTION ANSWER 200 \"DICT-08-READ\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/ids-set",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "dict_ids_writer",
+            "marker": "DICT-08-WRITTEN",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/dict/ids-check",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-08-READ",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Aspettare che il SET asincrono IDS sia visibile prima della lettura IPS.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-09",
+      "category": "dictionary",
+      "title": "Indice da query",
+      "goal": "Usare un valore controllato dalla query come chiave dictionary.",
+      "rule": "DEFINE IPS \"ex_dict_09_set\"\n    CONDITION http.url is \"/ex/dict/dynamic-set\"\n    ACTION SET dx_dynamic[http.query[\"key\"]] = \"marked\"\n        ANSWER 200 \"DICT-09-SET\"\n;\nDEFINE IPS \"ex_dict_09_check\"\n    CONDITION http.url is \"/ex/dict/dynamic-check\"\n        dx_dynamic[http.query[\"key\"]] is \"marked\"\n    ACTION ANSWER 200 \"DICT-09-READ\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/dynamic-set?key=demo",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "DICT-09-SET",
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/dict/dynamic-check?key=demo",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-09-READ",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Chiave dinamica è coerente fra due request; la key client non è identità.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/supplychain.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "DICT-10",
+      "category": "dictionary",
+      "title": "NULL esplicito",
+      "goal": "Distinguere valore NULL esplicito da chiave non definita.",
+      "rule": "DEFINE IPS \"ex_dict_10\"\n    CONDITION http.url is \"/ex/dict/null\"\n        dx_values[\"null\"] is NULL\n    ACTION ANSWER 200 \"DICT-10-NULL\"\n;",
+      "steps": [
+        {
+          "path": "/ex/dict/null",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "DICT-10-NULL",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "NULL è valore dichiarato; UNDEFINED denota assenza/rimozione nel pattern fixture.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../../reference/typed-values.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "dictionary/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-01",
+      "category": "ids",
+      "title": "Observation HTTP singola",
+      "goal": "Emettere un report su una singola route.",
+      "rule": "DEFINE IDS \"ex_ids_01\"\n    CONDITION http.url is \"/ex/ids/single\"\n    ACTION REPORT ids_01 { \"IDS-01-SINGLE\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/single",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_01",
+        "marker": "IDS-01-SINGLE",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-02",
+      "category": "ids",
+      "title": "Metodo osservato",
+      "goal": "Filtrare l’Observation per metodo POST.",
+      "rule": "DEFINE IDS \"ex_ids_02\"\n    CONDITION http.url is \"/ex/ids/method\"\n        http.method is HTTP.POST\n    ACTION REPORT ids_02 { \"IDS-02-POST\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/method",
+          "status": 200,
+          "method": "POST",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_02",
+        "marker": "IDS-02-POST",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-03",
+      "category": "ids",
+      "title": "Query osservata",
+      "goal": "Usare il valore di query nel report.",
+      "rule": "DEFINE IDS \"ex_ids_03\"\n    CONDITION http.url is \"/ex/ids/query\"\n    ACTION REPORT ids_03 { FORMAT { \"IDS-03-QUERY id={}\", http.query[\"tx\"] } }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/query?tx={run}-v3",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_03",
+        "marker": "IDS-03-QUERY id={run}-v3",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-04",
+      "category": "ids",
+      "title": "Path non osservato",
+      "goal": "Preparare un negativo con path diverso.",
+      "rule": "DEFINE IDS \"ex_ids_04\"\n    CONDITION http.url is \"/ex/ids/never\"\n    ACTION REPORT ids_04 { \"IDS-04-UNEXPECTED\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/no-report",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report_absent": {
+        "file": "ids_04",
+        "marker": "IDS-04-UNEXPECTED",
+        "quiet_seconds": 0.5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-05",
+      "category": "ids",
+      "title": "NET event esplicito",
+      "goal": "Limitare la IDS a obs.event net.send.",
+      "rule": "DEFINE IDS \"ex_ids_05\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/ids/net-send\"\n    ACTION REPORT ids_05 { \"IDS-05-NETSEND\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/net-send",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_05",
+        "marker": "IDS-05-NETSEND",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-06",
+      "category": "ids",
+      "title": "REPORT con body statico",
+      "goal": "Separare marker report dalla response HTTP.",
+      "rule": "DEFINE IDS \"ex_ids_06\"\n    CONDITION http.url is \"/ex/ids/report-body\"\n    ACTION REPORT ids_06 { \"IDS-06-REPORT\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/report-body",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_06",
+        "marker": "IDS-06-REPORT",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-07",
+      "category": "ids",
+      "title": "Due request, stesso servizio",
+      "goal": "Osservare due route distinte da regole IDS separate.",
+      "rule": "DEFINE IDS \"ex_ids_07\"\n    CONDITION http.url is \"/ex/ids/first\"\n    ACTION REPORT ids_07 { \"IDS-07-FIRST\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/first",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_07",
+        "marker": "IDS-07-FIRST",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-08",
+      "category": "ids",
+      "title": "Filtro evento e URL",
+      "goal": "Richiedere entrambi i predicati nella stessa Observation.",
+      "rule": "DEFINE IDS \"ex_ids_08\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/ids/both\"\n    ACTION REPORT ids_08 { \"IDS-08-BOTH\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/both",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_08",
+        "marker": "IDS-08-BOTH",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-09",
+      "category": "ids",
+      "title": "REPORT method/query",
+      "goal": "Scrivere method e query nei campi report.",
+      "rule": "DEFINE IDS \"ex_ids_09\"\n    CONDITION http.url is \"/ex/ids/format\"\n    ACTION REPORT ids_09 { FORMAT { \"IDS-09-FORMAT id={}\", http.query[\"tx\"] } }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/format?tx={run}-v9",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_09",
+        "marker": "IDS-09-FORMAT id={run}-v9",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-10",
+      "category": "ids",
+      "title": "Non matchare route vicina",
+      "goal": "Dimostrare il path exact negativo.",
+      "rule": "DEFINE IDS \"ex_ids_10\"\n    CONDITION http.url is \"/ex/ids/near\"\n    ACTION REPORT ids_10 { \"IDS-10-NEGATIVE\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/nearby",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Path nearby non corrisponde al predicate IDS; nessun report.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "report_absent": {
+        "file": "ids_10",
+        "marker": "IDS-10-NEGATIVE",
+        "quiet_seconds": 0.4
+      },
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-11",
+      "category": "ids",
+      "title": "Due report indipendenti",
+      "goal": "Distinguere due target report per due path.",
+      "rule": "DEFINE IDS \"ex_ids_11\"\n    CONDITION http.url is \"/ex/ids/report-a\"\n    ACTION REPORT ids_11 { FORMAT { \"IDS-11-A id={}\", http.query[\"tx\"] } }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/report-a?tx={run}-v11",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_11",
+        "marker": "IDS-11-A id={run}-v11",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "IDS-12",
+      "category": "ids",
+      "title": "Forward response e report",
+      "goal": "L’IPS inoltra e la IDS segnala la stessa request.",
+      "rule": "DEFINE IPS \"ex_ids_12_route\"\n    CONDITION http.url is \"/ex/ids/forward-report\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_ids_12\"\n    CONDITION http.url is \"/ex/ids/forward-report\"\n    ACTION REPORT ids_12 { \"IDS-12-OBSERVED\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/ids/forward-report",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include una IPS route specifica per ogni path IDS; report directory e backend loopback attivi.",
+      "expected": "Backend HTTP e report IDS vengono controllati separatamente.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "ids_12",
+        "marker": "IDS-12-OBSERVED",
+        "timeout_seconds": 5
+      },
+      "fixture": "ids/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-01",
+      "category": "operators",
+      "title": "NEXT ordinato",
+      "goal": "Richiedere start e poi finish.",
+      "rule": "DEFINE IDS \"ex_op_01\" TIMEOUT 20\n    CONDITION http.url is \"/ex/op/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT\n        http.url is \"/ex/op/finish\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT op_01 { FORMAT { \"OP-01 id={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/op/start?tx={run}-01",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op/finish?tx={run}-01",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "REPORT solo dopo NEXT con tx uguale.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_01",
+        "marker": "OP-01 id={run}-01",
+        "timeout_seconds": 5
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-02",
+      "category": "operators",
+      "title": "NEXT fuori ordine",
+      "goal": "Provare finish prima dello start e poi una sequenza valida.",
+      "rule": "DEFINE IDS \"ex_op_02\" TIMEOUT 20\n    CONDITION http.url is \"/ex/op2/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT\n        http.url is \"/ex/op2/finish\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT op_02 { FORMAT { \"OP-02 id={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/op2/finish?tx={run}-02",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1,
+          "report_absent": {
+            "file": "op_02",
+            "marker": "OP-02",
+            "quiet_seconds": 0.4
+          }
+        },
+        {
+          "path": "/ex/op2/start?tx={run}-02",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op2/finish?tx={run}-02",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Il finish anticipato non completa; quello successivo completa la nuova sequenza.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_02",
+        "marker": "OP-02 id={run}-02",
+        "timeout_seconds": 5
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-03",
+      "category": "operators",
+      "title": "VAR e mismatch",
+      "goal": "Confrontare TX catturato con una fase che porta un ID differente.",
+      "rule": "DEFINE IDS \"ex_op_03\" TIMEOUT 20\n    CONDITION http.url is \"/ex/op3/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT\n        http.url is \"/ex/op3/finish\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT op_03 { FORMAT { \"OP-03 id={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/op3/start?tx={run}-03A",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op3/finish?tx={run}-03B",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1,
+          "report_absent": {
+            "file": "op_03",
+            "marker": "OP-03 id={run}-03B",
+            "quiet_seconds": 0.4
+          }
+        },
+        {
+          "path": "/ex/op3/finish?tx={run}-03A",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "B mismatch non deve comparire; A completa la IDS.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/health.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_03",
+        "marker": "OP-03 id={run}-03A",
+        "timeout_seconds": 5
+      },
+      "report_absent": {
+        "file": "op_03",
+        "marker": "OP-03 id={run}-03B"
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-04",
+      "category": "operators",
+      "title": "AND AB",
+      "goal": "Richiedere entrambi gli eventi AND in un ordine qualificabile.",
+      "rule": "DEFINE IDS \"ex_op_04\"\n    CONDITION\n        (http.url is \"/ex/op4/a\")\n        AND\n        (http.url is \"/ex/op4/b\"\n            ACTION REPORT op_04 { \"OP-04-AND\" })\n;",
+      "steps": [
+        {
+          "path": "/ex/op4/a",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op4/b",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Il report appare solo dopo entrambi i rami; verificare parser/runtime.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/workflows.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_04",
+        "marker": "OP-04-AND",
+        "timeout_seconds": 5
+      },
+      "runtime_mode": "observe-only",
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-05",
+      "category": "operators",
+      "title": "AND BA",
+      "goal": "Richiedere entrambi gli eventi AND in un ordine qualificabile.",
+      "rule": "DEFINE IDS \"ex_op_05\"\n    CONDITION\n        (http.url is \"/ex/op5/a\")\n        AND\n        (http.url is \"/ex/op5/b\"\n            ACTION REPORT op_05 { \"OP-05-AND\" })\n;",
+      "steps": [
+        {
+          "path": "/ex/op5/b",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op5/a",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Il report appare solo dopo entrambi i rami; verificare parser/runtime.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/workflows.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_05",
+        "marker": "OP-05-AND",
+        "timeout_seconds": 5
+      },
+      "runtime_mode": "observe-only",
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-06",
+      "category": "operators",
+      "title": "OR branch 6",
+      "goal": "Accettare uno dei due eventi alternativi.",
+      "rule": "DEFINE IDS \"ex_op_06\"\n    CONDITION\n        (http.url is \"/ex/op6/a\" ACTION REPORT op_06 { \"OP-06-OR\" })\n        OR\n        (http.url is \"/ex/op6/b\" ACTION REPORT op_06 { \"OP-06-OR\" })\n;",
+      "steps": [
+        {
+          "path": "/ex/op6/a",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Una delle alternative produce il report.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/workflows.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_06",
+        "marker": "OP-06-OR"
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-07",
+      "category": "operators",
+      "title": "OR branch 7",
+      "goal": "Accettare uno dei due eventi alternativi.",
+      "rule": "DEFINE IDS \"ex_op_07\"\n    CONDITION\n        (http.url is \"/ex/op7/a\" ACTION REPORT op_07 { \"OP-07-OR\" })\n        OR\n        (http.url is \"/ex/op7/b\" ACTION REPORT op_07 { \"OP-07-OR\" })\n;",
+      "steps": [
+        {
+          "path": "/ex/op7/b",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Una delle alternative produce il report.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/workflows.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_07",
+        "marker": "OP-07-OR"
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-08",
+      "category": "operators",
+      "title": "OR ELSE primary",
+      "goal": "Distinguere ramo primario e alternativo OR ELSE sulla Observation corrente.",
+      "rule": "DEFINE IDS \"ex_op_08\"\n    CONDITION http.url is \"/ex/op8/start\"\n    NEXT\n        (http.url is \"/ex/op8/primary\" ACTION REPORT op_08 { \"OP-08-PRIMARY\" })\n        OR ELSE\n        (http.url is \"/ex/op8/fallback\" ACTION REPORT op_08 { \"OP-08-FALLBACK\" })\n;",
+      "steps": [
+        {
+          "path": "/ex/op8/start?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op8/primary?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "OR ELSE non è un timer: il ramo deve corrispondere all’evento corrente. Nel report osservato dalla run conservata il ramo selezionato ha prodotto OP-08-PRIMARY; l’expected del catalogo ora verifica il marker effettivo della fixture.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/finance.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_08",
+        "marker": "OP-08-PRIMARY"
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-09",
+      "category": "operators",
+      "title": "OR ELSE fallback",
+      "goal": "Distinguere ramo primario e alternativo OR ELSE sulla Observation corrente.",
+      "rule": "DEFINE IDS \"ex_op_09\"\n    CONDITION http.url is \"/ex/op9/start\"\n    NEXT\n        (http.url is \"/ex/op9/primary\" ACTION REPORT op_09 { \"OP-09-PRIMARY\" })\n        OR ELSE\n        (http.url is \"/ex/op9/fallback\" ACTION REPORT op_09 { \"OP-09-FALLBACK\" })\n;",
+      "steps": [
+        {
+          "path": "/ex/op9/start?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op9/fallback?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "OR ELSE non è un timer: il ramo deve corrispondere all’evento corrente. Nel report osservato dalla run conservata il ramo selezionato ha prodotto OP-09-FALLBACK; l’expected del catalogo ora verifica il marker effettivo della fixture.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/finance.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_09",
+        "marker": "OP-09-FALLBACK"
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-10",
+      "category": "operators",
+      "title": "Timeout e VR_TIMEOUT",
+      "goal": "Separare scadenza IDS da report della sua Observation.",
+      "rule": "DEFINE IDS \"ex_op_10_abandoned\" TIMEOUT 3\n    CONDITION http.url is \"/ex/op10/start\"\n    NEXT http.url is \"/ex/op10/never\"\n        ACTION REPORT op_10_unexpected { \"OP-10-COMPLETE\" }\n;\nDEFINE IDS \"ex_op_10_timeout\"\n    CONDITION obs.event is \"VR_TIMEOUT\"\n        obs.name is \"ex_op_10_abandoned\"\n    ACTION REPORT op_10 { FORMAT { \"OP-10-TIMEOUT={}\", obs.tag } }\n;",
+      "steps": [
+        {
+          "path": "/ex/op10/start?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Timer runtime genera evento e il reporter IDS lo osserva.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/finance.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_10",
+        "marker": "OP-10-TIMEOUT=",
+        "timeout_seconds": 7
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-11",
+      "category": "operators",
+      "title": "Duplicato start",
+      "goal": "Probe per istanze create da eventi start ripetuti; conteggio non presunto.",
+      "rule": "DEFINE IDS \"ex_op_11\" TIMEOUT 10\n    CONDITION http.url is \"/ex/op11/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT http.url is \"/ex/op11/finish\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT op_11 { FORMAT { \"OP-11={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/op11/start?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op11/start?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op11/finish?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "Registrare cardinalità e report duplicati senza assumere deduplica globale.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_11",
+        "marker": "OP-11={run}",
+        "timeout_seconds": 5
+      },
+      "runtime_mode": "observe-only",
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Probe sent; no semantic PASS asserted until the runtime oracle is reviewed.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "OP-12",
+      "category": "operators",
+      "title": "TX mancante",
+      "goal": "Una sequenza richiede una chiave tx esplicita.",
+      "rule": "DEFINE IDS \"ex_op_12\"\n    CONDITION http.url is \"/ex/op12/start\"\n        EXISTS http.query[\"tx\"]\n        VAR tx = http.query[\"tx\"]\n    NEXT http.url is \"/ex/op12/end\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT op_12 { FORMAT { \"OP-12={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/op12/start",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1,
+          "report_absent": {
+            "file": "op_12",
+            "marker": "OP-12",
+            "quiet_seconds": 0.3
+          }
+        },
+        {
+          "path": "/ex/op12/start?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/op12/end?tx={run}",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture include route IPS specifiche per le Observation; report directory e backend loopback attivi.",
+      "expected": "La progressione senza tx non deve essere considerata il flusso correlato.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/supplychain.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "op_12",
+        "marker": "OP-12={run}"
+      },
+      "fixture": "operators/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-01",
+      "category": "cooperation",
+      "title": "IDS marca, IPS nega dopo",
+      "goal": "Osservare una request inoltrata e bloccare la successiva.",
+      "rule": "DEFINE IPS \"ex_co_01_observe\"\n    CONDITION http.url is \"/ex/co/observe\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_01_mark\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/co/observe\"\n        http.query[\"client\"] is \"co01\"\n    ACTION SET cx_quarantine[\"co01\"] = TRUE\n        REPORT co_01 { \"CO-01-QUARANTINED\" }\n;\nDEFINE IPS \"ex_co_01_deny\"\n    CONDITION http.url is \"/ex/co/protected\"\n        cx_quarantine[\"co01\"] is TRUE\n    ACTION ANSWER 403 \"CO-01-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co/observe?client=co01",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "co_01",
+            "marker": "CO-01-QUARANTINED",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/co/protected",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "CO-01-DENY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Prima request forward; IDS report/stato; request successiva 403 senza backend.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_01",
+        "marker": "CO-01-QUARANTINED"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-02",
+      "category": "cooperation",
+      "title": "REPORT non è risposta HTTP",
+      "goal": "Separare response backend da report IDS.",
+      "rule": "DEFINE IPS \"ex_co_02_route\"\n    CONDITION http.url is \"/ex/co/report\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_02_report\"\n    CONDITION obs.event is net.send\n        http.url is \"/ex/co/report\"\n    ACTION REPORT co_02 { \"CO-02-OBSERVED\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/co/report",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "HTTP 200 upstream e file report sono asserzioni separate.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_02",
+        "marker": "CO-02-OBSERVED"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-03",
+      "category": "cooperation",
+      "title": "Stato statico letto da IPS",
+      "goal": "Applicare deny basato su entry dictionary iniziale.",
+      "rule": "DEFINE IPS \"ex_co_03_deny\"\n    CONDITION http.url is \"/ex/co/static-deny\"\n        cx_quarantine_static[\"static\"] is TRUE\n    ACTION ANSWER 403 \"CO-03-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co/static-deny",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "CO-03-DENY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Il flag condiviso è letto inline.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ips.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-04",
+      "category": "cooperation",
+      "title": "ID nel report",
+      "goal": "Correlare due request e scrivere tx nel report.",
+      "rule": "DEFINE IPS \"ex_co_04_start_route\"\n    CONDITION http.url is \"/ex/co4/start\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IPS \"ex_co_04_end_route\"\n    CONDITION http.url is \"/ex/co4/end\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_04\"\n    CONDITION http.url is \"/ex/co4/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT http.url is \"/ex/co4/end\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT co_04 { FORMAT { \"CO-04 id={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/co4/start?tx={run}-04",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co4/end?tx={run}-04",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Report include ID esplicito; non costituisce identity proof.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/supplychain.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_04",
+        "marker": "CO-04 id={run}-04"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "rule_note": "Le route IPS rend le request effettivamente inoltrabile, così la IDS riceve net.send; le fasi confrontano esplicitamente lo stesso tx."
+    },
+    {
+      "id": "CO-05",
+      "category": "cooperation",
+      "title": "Blocco senza inoltro",
+      "goal": "Verificare status e contatore backend insieme.",
+      "rule": "DEFINE IPS \"ex_co_05\"\n    CONDITION http.url is \"/ex/co/blocked\"\n        http.query[\"deny\"] is \"yes\"\n    ACTION ANSWER 403 \"CO-05-BLOCKED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co/blocked?deny=yes",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "CO-05-BLOCKED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "403 e backend delta zero.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/lab-01-enterprise-api-waf/index.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-06",
+      "category": "cooperation",
+      "title": "Richiesta non osservata dal filtro",
+      "goal": "Un path diverso non deve attivare il marker IDS.",
+      "rule": "DEFINE IPS \"ex_co_06_route\"\n    CONDITION http.url is \"/ex/co6/other\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_06\"\n    CONDITION http.url is \"/ex/co6/target\"\n    ACTION SET cx_seen[\"co06\"] = TRUE\n        REPORT co_06 { \"CO-06-OBSERVED\" }\n;",
+      "steps": [
+        {
+          "path": "/ex/co6/other",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Route vicina non soddisfa predicate target.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/ids.html",
+      "status": "STATICALLY CHECKED",
+      "report_absent": {
+        "file": "co_06",
+        "marker": "CO-06-OBSERVED"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-07",
+      "category": "cooperation",
+      "title": "Identificatore spoofabile",
+      "goal": "Mostrare che query client è un dato controllato, non identità.",
+      "rule": "DEFINE IPS \"ex_co_07_route\"\n    CONDITION http.url is \"/ex/co7/observe\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_07\"\n    CONDITION http.url is \"/ex/co7/observe\"\n        http.query[\"client\"] is \"victim-demo\"\n    ACTION SET cx_quarantine[\"victim-demo\"] = TRUE\n        REPORT co_07 { \"CO-07-CLIENT-MARKED\" }\n;\nDEFINE IPS \"ex_co_07_deny\"\n    CONDITION http.url is \"/ex/co7/protected\"\n        cx_quarantine[\"victim-demo\"] is TRUE\n    ACTION ANSWER 403 \"CO-07-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co7/observe?client=victim-demo",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "co_07",
+            "marker": "CO-07-CLIENT-MARKED",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/co7/protected",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "CO-07-DENY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Dimostra solo che il client può scegliere il token e causare una correlazione; non è autenticazione.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/cybersecurity.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_07",
+        "marker": "CO-07-CLIENT-MARKED"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-08",
+      "category": "cooperation",
+      "title": "Replay sequenziale",
+      "goal": "Salvare una chiave sintetica e negare la ripetizione successiva.",
+      "rule": "DEFINE IPS \"ex_co_08_replay_deny\"\n    CONDITION http.url is \"/ex/co/replay\"\n        cx_replay[http.query[\"key\"]] is TRUE\n    ACTION ANSWER 409 \"CO-08-REPLAY\"\n;\nDEFINE IPS \"ex_co_08_replay_set\"\n    CONDITION http.url is \"/ex/co/replay\"\n    ACTION SET cx_replay[http.query[\"key\"]] = TRUE\n        tcp.redirect \"127.0.0.1:32950\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co/replay?key=co08",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co/replay?key=co08",
+          "status": 409,
+          "method": "GET",
+          "body_contains": "CO-08-REPLAY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Secondo uso sequenziale riceve 409; no atomicità/TTL/durabilità dedotte.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/finance.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-09",
+      "category": "cooperation",
+      "title": "IDS state poi IPS gate",
+      "goal": "Aggiornare una chiave in IDS e applicarla a una route successiva.",
+      "rule": "DEFINE IPS \"ex_co_09_route\"\n    CONDITION http.url is \"/ex/co9/observe\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_09\"\n    CONDITION http.url is \"/ex/co9/observe\"\n        http.query[\"tx\"] is \"co09\"\n    ACTION SET cx_seen[\"co09\"] = TRUE\n        REPORT co_09 { \"CO-09-SET\" }\n;\nDEFINE IPS \"ex_co_09_deny\"\n    CONDITION http.url is \"/ex/co9/gate\"\n        cx_seen[\"co09\"] is TRUE\n    ACTION ANSWER 403 \"CO-09-GATED\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co9/observe?tx=co09",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "co_09",
+            "marker": "CO-09-SET",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/co9/gate",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "CO-09-GATED",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "SET, report e IPS successiva sono tre evidenze distinte.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_09",
+        "marker": "CO-09-SET"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-10",
+      "category": "cooperation",
+      "title": "Due transazioni intercalate",
+      "goal": "Confrontare esplicitamente TX in due progressioni intercalate.",
+      "rule": "DEFINE IPS \"ex_co_10_start_route\"\n    CONDITION http.url is \"/ex/co10/start\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IPS \"ex_co_10_end_route\"\n    CONDITION http.url is \"/ex/co10/end\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_10\"\n    CONDITION http.url is \"/ex/co10/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT http.url is \"/ex/co10/end\"\n        http.query[\"tx\"] is tx\n        ACTION REPORT co_10 { FORMAT { \"CO-10 id={}\", tx } }\n;",
+      "steps": [
+        {
+          "path": "/ex/co10/start?tx={run}-A",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co10/start?tx={run}-B",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co10/end?tx={run}-A",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co10/end?tx={run}-B",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "Un report per ciascun ID dopo l’intercalazione A-start, B-start, A-end, B-end.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/supplychain.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_10",
+        "marker": "CO-10 id={run}-A",
+        "markers": [
+          "CO-10 id={run}-A",
+          "CO-10 id={run}-B"
+        ]
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "rule_note": "Le route IPS rend le request effettivamente inoltrabile, così la IDS riceve net.send; le fasi confrontano esplicitamente lo stesso tx."
+    },
+    {
+      "id": "CO-11",
+      "category": "cooperation",
+      "title": "Read-modify-write concorrente",
+      "goal": "Osservare il valore dopo incrementi simultanei senza assumere aggiornamento atomico.",
+      "rule": "DEFINE IPS \"ex_co_11_inc\"\n    CONDITION http.url is \"/ex/co11/increment\"\n    ACTION SET cx_seen[\"count\"] = cx_seen[\"count\"] + 1\n        ANSWER 200 \"CO-11-INCREMENT\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co11/increment",
+          "method": "GET",
+          "status": 200,
+          "parallel": 12,
+          "backend_delta": 0
+        },
+        {
+          "path": "/ex/co11/check",
+          "method": "GET",
+          "status": 200,
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "Dictionary iniziale a zero; il check restituisce marker soltanto a 12 e inoltra gli altri risultati al backend.",
+      "expected": "Inviare 12 incrementi concorrenti e osservare body/delta backend nel check; il risultato è SKIP perché read-modify-write non ha un oracolo atomico.",
+      "variant": "Ripetere sequenzialmente e confrontare il contatore.",
+      "lab": "../../reference/capabilities.html",
+      "status": "STATICALLY CHECKED",
+      "runtime_mode": "observe-only",
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "qualification_note": "Questo probe concorrente non dimostra né garantisce atomicità.",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    },
+    {
+      "id": "CO-12",
+      "category": "cooperation",
+      "title": "Mismatch non aggiorna IPS",
+      "goal": "Una fase con TX errato non deve porre in quarantena l’ID originale.",
+      "rule": "DEFINE IPS \"ex_co_12_start_route\"\n    CONDITION http.url is \"/ex/co12/start\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IPS \"ex_co_12_commit_route\"\n    CONDITION http.url is \"/ex/co12/commit\"\n    ACTION tcp.redirect \"127.0.0.1:32950\"\n;\nDEFINE IDS \"ex_co_12\"\n    CONDITION http.url is \"/ex/co12/start\"\n        VAR tx = http.query[\"tx\"]\n    NEXT http.url is \"/ex/co12/commit\"\n        http.query[\"tx\"] is tx\n        ACTION SET cx_quarantine[tx] = TRUE\n            REPORT co_12 { FORMAT { \"CO-12 id={}\", tx } }\n;\nDEFINE IPS \"ex_co_12_deny\"\n    CONDITION http.url is \"/ex/co12/protected\"\n        cx_quarantine[http.query[\"tx\"]] is TRUE\n    ACTION ANSWER 403 \"CO-12-DENY\"\n;",
+      "steps": [
+        {
+          "path": "/ex/co12/start?tx={run}-A",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co12/commit?tx={run}-B",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1,
+          "report_absent": {
+            "file": "co_12",
+            "marker": "CO-12 id={run}-A",
+            "quiet_seconds": 0.4
+          }
+        },
+        {
+          "path": "/ex/co12/protected?tx={run}-A",
+          "status": 200,
+          "method": "GET",
+          "body_contains": "ars-examples",
+          "backend_delta": 1
+        },
+        {
+          "path": "/ex/co12/commit?tx={run}-A",
+          "status": 200,
+          "method": "GET",
+          "backend_delta": 1,
+          "wait_report": {
+            "file": "co_12",
+            "marker": "CO-12 id={run}-A",
+            "timeout_seconds": 5
+          }
+        },
+        {
+          "path": "/ex/co12/protected?tx={run}-A",
+          "status": 403,
+          "method": "GET",
+          "body_contains": "CO-12-DENY",
+          "backend_delta": 0
+        }
+      ],
+      "prerequisites": "La fixture di categoria dichiara gli insiemi/dictionary condivisi; backend loopback attivo quando la regola inoltra.",
+      "expected": "TX B non deve settare quarantine A; matching commit A attiva deny successivo.",
+      "variant": "Ripetere il caso negativo cambiando un solo campo.",
+      "lab": "../labs/dcssf-011-guided/index.html",
+      "status": "STATICALLY CHECKED",
+      "report": {
+        "file": "co_12",
+        "marker": "CO-12 id={run}-A"
+      },
+      "fixture": "cooperation/examples.ars",
+      "runtime_status": "FUTURE",
+      "static_status": "STATICALLY CHECKED",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked.",
+      "rule_note": "Le route IPS rend le request effettivamente inoltrabile, così la IDS riceve net.send; le fasi confrontano esplicitamente lo stesso tx."
+    },
+    {
+      "id": "IP-06",
+      "category": "set-ip",
+      "title": "Porta omessa e :* equivalenti",
+      "goal": "Confrontare i due modi di esprimere porta wildcard sullo stesso endpoint sorgente osservato.",
+      "rule": "DEFINE IPS \"ex_ip_06_omitted\"\n    CONDITION http.url is \"/ex/ip/port-omitted\"\n        net.ipsrc is in sx_port_omitted\n    ACTION ANSWER 200 \"IP-06-OMITTED-PORT-MATCH\"\n;\nDEFINE IPS \"ex_ip_06_star\"\n    CONDITION http.url is \"/ex/ip/port-star\"\n        net.ipsrc is in sx_port_star\n    ACTION ANSWER 200 \"IP-06-STIPS-PORT-MATCH\"\n;",
+      "steps": [
+        {
+          "path": "/ex/ip/port-omitted",
+          "method": "GET",
+          "status": 200,
+          "body_contains": "OMITTED-PORT-MATCH",
+          "backend_delta": 0,
+          "source_port": 34111
+        },
+        {
+          "path": "/ex/ip/port-star",
+          "method": "GET",
+          "status": 200,
+          "body_contains": "STIPS-PORT-MATCH",
+          "backend_delta": 0,
+          "source_port": 34111
+        }
+      ],
+      "prerequisites": "La fixture dichiara due IPSET distinti; il client lega entrambe le connessioni alla porta sorgente 34111.",
+      "expected": "Il sorgente costruisce entrambi gli elementi come porta wildcard; sul runtime entrambi devono rispondere 200.",
+      "variant": "Cambiare una regola in una porta esatta e ripetere da una porta sorgente differente.",
+      "lab": "../../reference/ipset.html",
+      "status": "STATICALLY CHECKED",
+      "fixture": "set-ip/examples.ars",
+      "static_status": "STATICALLY CHECKED",
+      "runtime_status": "FUTURE",
+      "static_evidence": "Catalog/fixture consistency and structural ARS check passed; no VA parser or runtime was invoked."
+    }
+  ]
+}

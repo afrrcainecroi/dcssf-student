@@ -1,0 +1,4 @@
+# Deterministic teaching profile source. UTF-8/ASCII; one Hyperscan regex per line.
+# Compile in regex mode. The DCSSF bridge applies CASELESS and DOTALL.
+'\s*OR\s*'[^']*'\s*=\s*'[^']*'
+\bUNION\s+SELECT\b

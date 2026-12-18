@@ -1,0 +1,5 @@
+define urlset auth_routes = { /auth/login, /account };
+DEFINE IPS "AUTH_BASELINE_ROUTE"
+    CONDITION http.url is in auth_routes
+    ACTION tcp.redirect "127.0.0.1:32802"
+;

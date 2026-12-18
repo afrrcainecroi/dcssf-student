@@ -1,0 +1,170 @@
+// DCSSF-TI-008-004 static dictionary and synthetic-event fixture.
+// Every event URL below is client-controlled and is only a lab marker.
+// No IPS is enabled/disabled by these VRs; they emit reports only.
+
+DEFINE DICTIONARY TI008_KEV = {
+    "CVE-2021-44228": TRUE
+};
+
+DEFINE DICTIONARY TI008_EPSS_SYNTHETIC = {
+    "CVE-2021-44228": 0.97
+};
+
+DEFINE DICTIONARY TI008_INVENTORY_A = {
+    "asset_id": "lab-log4j-vulnerable-01",
+    "component": "Apache Log4j",
+    "version": "2.14.1",
+    "CVE-2021-44228": TRUE
+};
+
+DEFINE DICTIONARY TI008_INVENTORY_B = {
+    "asset_id": "lab-log4j-patched-02",
+    "component": "Apache Log4j",
+    "version": "2.17.1",
+    "CVE-2021-44228": FALSE
+};
+
+DEFINE DICTIONARY TI008_INVENTORY_UNKNOWN = {};
+
+// Administrative fixture mapping from the actual configured upstream endpoint
+// observed by the internal proxy sensor to the synthetic asset identity.
+// NET_TCP_IPDST in an internal Observation is the selected server IP:port.
+DEFINE DICTIONARY TI008_ASSET_BY_BACKEND = {
+    "127.0.0.1:33291": "lab-log4j-vulnerable-01",
+    "127.0.0.1:33292": "lab-log4j-patched-02"
+};
+
+DEFINE DICTIONARY TI008_CVE_APPLICABLE_BY_BACKEND = {
+    "127.0.0.1:33291": TRUE,
+    "127.0.0.1:33292": FALSE
+};
+
+// These routes are test plumbing selected by the request path. They do not
+// authenticate asset identity and must not be used as evidence for mitigation.
+DEFINE IPS "TI008-ROUTE-A-START"
+    CONDITION http.url is "/ti008/a/start"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-A-CONFIRM"
+    CONDITION http.url is "/ti008/a/confirm"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-B-START"
+    CONDITION http.url is "/ti008/b/start"
+    ACTION tcp.redirect "127.0.0.1:33292"
+;
+DEFINE IPS "TI008-ROUTE-B-CONFIRM"
+    CONDITION http.url is "/ti008/b/confirm"
+    ACTION tcp.redirect "127.0.0.1:33292"
+;
+DEFINE IPS "TI008-ROUTE-NEGATIVE-KEV"
+    CONDITION http.url is "/ti008/negative-kev/start"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-NEGATIVE-KEV-CONFIRM"
+    CONDITION http.url is "/ti008/negative-kev/confirm"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-UNKNOWN-INVENTORY"
+    CONDITION http.url is "/ti008/unknown-inventory/start"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-UNKNOWN-INVENTORY-CONFIRM"
+    CONDITION http.url is "/ti008/unknown-inventory/confirm"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-OTHER-CVE"
+    CONDITION http.url is "/ti008/other-cve/start"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-OTHER-CVE-CONFIRM"
+    CONDITION http.url is "/ti008/other-cve/confirm"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+DEFINE IPS "TI008-ROUTE-SPOOF"
+    CONDITION http.url is "/ti008/spoof"
+    ACTION tcp.redirect "127.0.0.1:33291"
+;
+
+// Synthetic positive: two separate observed requests advance one IDS instance.
+// Dictionary facts are static. URL paths are not asset attestations.
+DEFINE IDS "TI008-SYNTHETIC-A-POSITIVE" TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.url is "/ti008/a/start"
+    NEXT
+        (obs.event is net.send
+            http.url is "/ti008/a/confirm"
+            TI008_KEV["CVE-2021-44228"] is TRUE
+            TI008_INVENTORY_A["asset_id"] is "lab-log4j-vulnerable-01"
+            TI008_INVENTORY_A["component"] is "Apache Log4j"
+            TI008_INVENTORY_A["version"] is "2.14.1"
+            TI008_INVENTORY_A["CVE-2021-44228"] is TRUE
+            ACTION REPORT ti008_synthetic_a { "TI008_SYNTHETIC_A_CORRELATED" })
+;
+
+// Negative case: inventory B declares the patched synthetic version and false
+// applicability. This report must not be emitted.
+DEFINE IDS "TI008-SYNTHETIC-B-NEGATIVE" TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.url is "/ti008/b/start"
+    NEXT
+        (obs.event is net.send
+            http.url is "/ti008/b/confirm"
+            TI008_KEV["CVE-2021-44228"] is TRUE
+            TI008_INVENTORY_B["asset_id"] is "lab-log4j-patched-02"
+            TI008_INVENTORY_B["version"] is "2.17.1"
+            TI008_INVENTORY_B["CVE-2021-44228"] is TRUE
+            ACTION REPORT ti008_unexpected_b { "TI008_UNEXPECTED_B_MATCH" })
+;
+
+// Missing KEV membership must not correlate.
+DEFINE IDS "TI008-NEGATIVE-KEV-MISSING" TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.url is "/ti008/negative-kev/start"
+    NEXT
+        (obs.event is net.send
+            http.url is "/ti008/negative-kev/confirm"
+            TI008_KEV["CVE-2024-9999"] is TRUE
+            TI008_INVENTORY_A["CVE-2021-44228"] is TRUE
+            ACTION REPORT ti008_unexpected_missing_kev { "TI008_UNEXPECTED_MISSING_KEV" })
+;
+
+// Unknown inventory is represented by an empty dictionary; missing lookup
+// must not correlate.
+DEFINE IDS "TI008-NEGATIVE-INVENTORY-MISSING" TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.url is "/ti008/unknown-inventory/start"
+    NEXT
+        (obs.event is net.send
+            http.url is "/ti008/unknown-inventory/confirm"
+            TI008_KEV["CVE-2021-44228"] is TRUE
+            TI008_INVENTORY_UNKNOWN["CVE-2021-44228"] is TRUE
+            ACTION REPORT ti008_unexpected_unknown_inventory { "TI008_UNEXPECTED_UNKNOWN_INVENTORY" })
+;
+
+// Different CVE is not present in the synthetic A applicability dictionary.
+DEFINE IDS "TI008-NEGATIVE-OTHER-CVE" TIMEOUT 20
+    CONDITION
+        obs.event is net.send
+        http.url is "/ti008/other-cve/start"
+    NEXT
+        (obs.event is net.send
+            http.url is "/ti008/other-cve/confirm"
+            TI008_KEV["CVE-2021-44228"] is TRUE
+            TI008_INVENTORY_A["CVE-2024-9999"] is TRUE
+            ACTION REPORT ti008_unexpected_other_cve { "TI008_UNEXPECTED_OTHER_CVE" })
+;
+
+// First-match-wins sentinel, independent of the TI reports.
+DEFINE IPS "TI008-FIRST-WINS-FIRST"
+    CONDITION http.url is "/ti008/first-wins"
+    ACTION ANSWER 418 "TI008_FIRST"
+;
+DEFINE IPS "TI008-FIRST-WINS-SECOND"
+    CONDITION http.url is "/ti008/first-wins"
+    ACTION ANSWER 200 "TI008_SECOND"
+;

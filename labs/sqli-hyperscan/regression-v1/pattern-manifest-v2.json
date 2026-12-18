@@ -1,0 +1,12 @@
+{
+  "format": "dcssf-hyperscan-teaching-pattern-manifest/v1",
+  "profile_id": "sqli-teaching-v2",
+  "mode": "regex",
+  "flags": ["CASELESS", "DOTALL"],
+  "pattern_ids": [
+    {"id": 0, "pattern": "'\\s*OR\\s*'[^']*'\\s*="},
+    {"id": 1, "pattern": "\\bUNION\\s+SELECT\\b"},
+    {"id": 2, "pattern": "\\bDROP\\s+TABLE\\b"}
+  ],
+  "note": "Version 2 preserves v1 IDs and appends a deterministic teaching-only replacement pattern. This is not an OWASP CRS database."
+}

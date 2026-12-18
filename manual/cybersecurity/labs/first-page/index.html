@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Una pagina da proteggere · Laboratorio introduttivo</title><link rel="stylesheet" href="../../assets/manual.css"><script defer src="../../assets/manual.js"></script><meta name="author" content="Franco Arcieri"><meta name="description" content="Manuale III DCSSF: Una pagina da proteggere · Laboratorio introduttivo.">
+</head>
+<body data-root="../.."><header class="topbar"><button id="menu" class="mobile-menu">☰</button><a class="brand" href="../../index.html">DCSSF <span>Manuale</span></a><div class="top-actions"><input id="site-search" class="searchbox" type="search" placeholder="Cerca nel manuale…"><button id="theme">Tema</button><button onclick="print()">Stampa</button></div><div id="search-results" class="search-results"></div></header><div class="layout"><nav id="sidebar" class="sidebar"></nav><main class="content">
+<div class="crumb">Primi passi · Laboratorio introduttivo</div><h1>Una pagina da proteggere</h1>
+<p class="lead">Il backend restituisce una pagina riservata a chiunque la chieda. Inseriamo DCSSF davanti al servizio: il gateway deve rifiutare quel percorso e inoltrare una pagina pubblica.</p>
+<figure class="diagram"><svg viewBox="0 0 760 210" role="img" aria-label="Prima il client raggiunge direttamente il backend, che restituisce entrambe le pagine. Dopo DCSSF risponde 403 per riservata e inoltra pubblica al backend."><text x="20" y="22">PRIMA · nessun gateway</text><rect class="box" x="20" y="35" width="150" height="52" rx="8"/><text x="95" y="66" text-anchor="middle">client</text><path class="arrow" d="M170 61 H280"/><rect class="box" x="280" y="35" width="190" height="52" rx="8"/><text x="375" y="66" text-anchor="middle">backend HTTP</text><text x="490" y="55">/riservata → 200</text><text x="490" y="77">/pubblica → 200</text><text x="20" y="120">DOPO · decisione in linea</text><rect class="box" x="20" y="135" width="150" height="52" rx="8"/><text x="95" y="166" text-anchor="middle">client</text><path class="arrow" d="M170 161 H250"/><rect class="box" x="250" y="135" width="155" height="52" rx="8"/><text x="327" y="166" text-anchor="middle">DCSSF</text><path class="arrow" d="M405 161 H490"/><rect class="box" x="490" y="135" width="190" height="52" rx="8"/><text x="585" y="157" text-anchor="middle">/pubblica → backend</text><text x="585" y="177" text-anchor="middle">/riservata → 403 inline</text></svg><figcaption>Il caso prima/dopo mostra la differenza tra la risposta diretta del backend, il rifiuto inline e l'inoltro autorizzato.</figcaption></figure>
+
+<h2>1 — Avviamo soltanto il backend</h2>
+<p>Il server Python ascolta su <code>127.0.0.1:35410</code>, quindi non è pubblicato sulla rete locale. Dalla radice copiata <code>la radice del consolidato</code>, terminale 1:</p><pre><code>cd labs/first-page
+./start-backend.sh</code></pre><p>Attendi <code>BACKEND_READY http://127.0.0.1:35410</code>. Il server stampa una riga per ogni percorso applicativo ricevuto. Lascia questo terminale aperto.</p>
+
+<h2>2 — Proviamo senza DCSSF</h2>
+<p>In un altro terminale, sempre dalla radice copiata:</p><pre><code>cd labs/first-page
+curl -i http://127.0.0.1:35410/__lab/state
+curl -i http://127.0.0.1:35410/riservata
+curl -i http://127.0.0.1:35410/__lab/state</code></pre>
+<p>Il backend risponde HTTP 200 e il testo <code>Pagina riservata: il backend l'ha consegnata senza protezione.</code>. Il contatore passa da <code>{}</code> a <code>{"/riservata": 1}</code>. Il servizio non applica la regola aziendale: il problema esiste prima di configurare il gateway.</p>
+
+<h2>3 — Introduciamo la regola ARS</h2>
+<p>La prima regola rifiuta il path esatto e restituisce 403. La seconda inoltra la pagina pubblica; la terza inoltra l'endpoint locale usato per controllare i contatori.</p><pre><code>DEFINE IPS "blocca-pagina-riservata"
+    CONDITION http.url is "/riservata"
+    ACTION ANSWER 403 "Accesso negato"
+;
+
+DEFINE IPS "inoltra-pagina-pubblica"
+    CONDITION http.url is "/pubblica"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;
+
+DEFINE IPS "inoltra-contatori-laboratorio"
+    CONDITION http.url is "/__lab/state"
+    ACTION tcp.redirect "127.0.0.1:35410"
+;</code></pre><p>Il file completo è <code>enterprise.ars</code> nella directory del laboratorio.</p>
+
+<h2>4 — Avviamo DCSSF</h2>
+<p>Nel terminale 2, dalla radice copiata:</p><pre><code>cd labs/first-page
+./start-dcssf.sh</code></pre><p>Il launcher esegue il file <code>enterprise.conf</code>, che carica <code>enterprise.ars</code> e <code>enterprise.scm</code>. Il listener HTTP è <code>127.0.0.1:35400</code>; i redirect consentiti raggiungono il backend <code>127.0.0.1:35410</code>. L'initializer contiene una funzione Scheme didattica; le regole di questo esercizio usano azioni HTTP native e non la invocano. Il launcher esegue internamente il binario incluso nell'immagine Docker e lascia visibili i messaggi nel terminale.</p>
+
+<h2>5 — Ripetiamo la richiesta protetta</h2>
+<pre><code>curl -i http://127.0.0.1:35400/__lab/state
+curl -i http://127.0.0.1:35400/riservata
+curl -i http://127.0.0.1:35400/__lab/state</code></pre><p>La richiesta alla pagina riservata riceve HTTP 403 e il corpo <code>Accesso negato</code>. Il contatore del backend resta <code>{"/riservata": 1}</code>: la richiesta protetta non è stata inoltrata.</p>
+
+<h2>6 — Proviamo un URL consentito</h2>
+<pre><code>curl -i http://127.0.0.1:35400/pubblica
+curl -i http://127.0.0.1:35400/__lab/state</code></pre><p><code>/pubblica</code> restituisce HTTP 200 con <code>Pagina pubblica: richiesta ricevuta dal backend.</code>. Il contatore <code>pubblica</code> aumenta: questa richiesta è passata dal gateway all'upstream.</p>
+
+<h2>7 — Confrontiamo e interpretiamo</h2>
+<ol><li>Direttamente al backend, <code>/riservata</code> dà 200 e incrementa il contatore.</li><li>Attraverso DCSSF, la regola specifica precede le route: <code>ANSWER</code> risponde 403 e termina la decisione inline.</li><li>Per <code>/pubblica</code>, la condizione della regola di blocco non corrisponde; <code>tcp.redirect</code> inoltra la richiesta.</li><li>La risposta del client e il contatore backend sono due prove distinte: il solo status HTTP non dimostra l'assenza di forwarding.</li></ol><p>Per vedere i log del servizio torna al terminale 1: non deve apparire una nuova riga <code>/riservata</code> dopo la richiesta inoltrata a DCSSF; deve apparire <code>/pubblica</code>.</p>
+
+<h2>8 — Cleanup</h2>
+<p>Da un terzo terminale, dalla directory <code>labs/first-page</code>, ferma il gateway soltanto se appartiene a questo laboratorio:</p><pre><code>./stop-dcssf.sh</code></pre><p>Nel terminale del backend premi Ctrl-C. Poi controlla le porte:</p><pre><code>./check-ports.sh</code></pre><p>Il risultato atteso è <code>PORTS_FREE 35400 35401 35402 35405 35406 35407 35408 35410</code>. Non usare comandi globali di stop o kill.</p>
+<section id="passo-successivo" class="next-step"><h2>Passo successivo — 77 micro-esempi ARS</h2><p>Completato il primo esercizio, continua qui: parti dalle regole IPS che decidono sulla richiesta corrente, poi passa a SET, URLSET e stato condiviso, fino alle Observation, alle regole IDS e ai workflow cooperativi. Le schede sono esercizi didattici; gli stati storici di qualificazione restano distinti dagli esiti attesi.</p><p><a href="ars-examples/index.html">Apri la biblioteca progressiva nel capitolo 3 →</a></p></section>
+<p><a href="../../chapters/configure-dcssf.html">Torna alla spiegazione di .conf, .ars e .scm</a> · <a href="../index.html">Indice dei laboratori</a></p><nav id="chapter-nav" class="chapter-nav"></nav></main></div></body></html>

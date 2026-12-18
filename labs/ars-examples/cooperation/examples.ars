@@ -1,0 +1,174 @@
+DEFINE DICTIONARY cx_quarantine = {};
+
+DEFINE DICTIONARY cx_replay = {};
+
+DEFINE DICTIONARY cx_seen = { "count": 0 };
+
+DEFINE DICTIONARY cx_quarantine_static = { "static": TRUE };
+
+DEFINE IPS "ex_co_01_observe"
+    CONDITION http.url is "/ex/co/observe"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_01_mark"
+    CONDITION obs.event is net.send
+        http.url is "/ex/co/observe"
+        http.query["client"] is "co01"
+    ACTION SET cx_quarantine["co01"] = TRUE
+        REPORT co_01 { "CO-01-QUARANTINED" }
+;
+DEFINE IPS "ex_co_01_deny"
+    CONDITION http.url is "/ex/co/protected"
+        cx_quarantine["co01"] is TRUE
+    ACTION ANSWER 403 "CO-01-DENY"
+;
+
+DEFINE IPS "ex_co_02_route"
+    CONDITION http.url is "/ex/co/report"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_02_report"
+    CONDITION obs.event is net.send
+        http.url is "/ex/co/report"
+    ACTION REPORT co_02 { "CO-02-OBSERVED" }
+;
+
+DEFINE IPS "ex_co_03_deny"
+    CONDITION http.url is "/ex/co/static-deny"
+        cx_quarantine_static["static"] is TRUE
+    ACTION ANSWER 403 "CO-03-DENY"
+;
+
+DEFINE IPS "ex_co_04_start_route"
+    CONDITION http.url is "/ex/co4/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ex_co_04_end_route"
+    CONDITION http.url is "/ex/co4/end"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_04"
+    CONDITION http.url is "/ex/co4/start"
+        VAR tx = http.query["tx"]
+    NEXT http.url is "/ex/co4/end"
+        http.query["tx"] is tx
+        ACTION REPORT co_04 { FORMAT { "CO-04 id={}", tx } }
+;
+
+DEFINE IPS "ex_co_05"
+    CONDITION http.url is "/ex/co/blocked"
+        http.query["deny"] is "yes"
+    ACTION ANSWER 403 "CO-05-BLOCKED"
+;
+
+DEFINE IPS "ex_co_06_route"
+    CONDITION http.url is "/ex/co6/other"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_06"
+    CONDITION http.url is "/ex/co6/target"
+    ACTION SET cx_seen["co06"] = TRUE
+        REPORT co_06 { "CO-06-OBSERVED" }
+;
+
+DEFINE IPS "ex_co_07_route"
+    CONDITION http.url is "/ex/co7/observe"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_07"
+    CONDITION http.url is "/ex/co7/observe"
+        http.query["client"] is "victim-demo"
+    ACTION SET cx_quarantine["victim-demo"] = TRUE
+        REPORT co_07 { "CO-07-CLIENT-MARKED" }
+;
+DEFINE IPS "ex_co_07_deny"
+    CONDITION http.url is "/ex/co7/protected"
+        cx_quarantine["victim-demo"] is TRUE
+    ACTION ANSWER 403 "CO-07-DENY"
+;
+
+DEFINE IPS "ex_co_08_replay_deny"
+    CONDITION http.url is "/ex/co/replay"
+        cx_replay[http.query["key"]] is TRUE
+    ACTION ANSWER 409 "CO-08-REPLAY"
+;
+DEFINE IPS "ex_co_08_replay_set"
+    CONDITION http.url is "/ex/co/replay"
+    ACTION SET cx_replay[http.query["key"]] = TRUE
+        tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_co_09_route"
+    CONDITION http.url is "/ex/co9/observe"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_09"
+    CONDITION http.url is "/ex/co9/observe"
+        http.query["tx"] is "co09"
+    ACTION SET cx_seen["co09"] = TRUE
+        REPORT co_09 { "CO-09-SET" }
+;
+DEFINE IPS "ex_co_09_deny"
+    CONDITION http.url is "/ex/co9/gate"
+        cx_seen["co09"] is TRUE
+    ACTION ANSWER 403 "CO-09-GATED"
+;
+
+DEFINE IPS "ex_co_10_start_route"
+    CONDITION http.url is "/ex/co10/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ex_co_10_end_route"
+    CONDITION http.url is "/ex/co10/end"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_10"
+    CONDITION http.url is "/ex/co10/start"
+        VAR tx = http.query["tx"]
+    NEXT http.url is "/ex/co10/end"
+        http.query["tx"] is tx
+        ACTION REPORT co_10 { FORMAT { "CO-10 id={}", tx } }
+;
+
+DEFINE IPS "ex_co_11_inc"
+    CONDITION http.url is "/ex/co11/increment"
+    ACTION SET cx_seen["count"] = cx_seen["count"] + 1
+        ANSWER 200 "CO-11-INCREMENT"
+;
+
+DEFINE IPS "ex_co_12_start_route"
+    CONDITION http.url is "/ex/co12/start"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IPS "ex_co_12_commit_route"
+    CONDITION http.url is "/ex/co12/commit"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_co_12"
+    CONDITION http.url is "/ex/co12/start"
+        VAR tx = http.query["tx"]
+    NEXT http.url is "/ex/co12/commit"
+        http.query["tx"] is tx
+        ACTION SET cx_quarantine[tx] = TRUE
+            REPORT co_12 { FORMAT { "CO-12 id={}", tx } }
+;
+DEFINE IPS "ex_co_12_deny"
+    CONDITION http.url is "/ex/co12/protected"
+        cx_quarantine[http.query["tx"]] is TRUE
+    ACTION ANSWER 403 "CO-12-DENY"
+;
+
+DEFINE IPS "ex_co_12_route"
+    CONDITION http.url is "/ex/co12/protected"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_co_11_check"
+    CONDITION http.url is "/ex/co11/check"
+        cx_seen["count"] IS 12
+    ACTION ANSWER 200 "CO-11-COUNT-12"
+;
+DEFINE IPS "ex_co_11_route"
+    CONDITION http.url is "/ex/co11/check"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;

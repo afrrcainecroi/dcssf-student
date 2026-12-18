@@ -1,0 +1,1418 @@
+// Pattern signature strings are compiled as Hyperscan regexes by this build.
+define set lab_signatures = { "select", "<script", "[.][.]", ";id" };
+define set predicate_values = { "two" };
+// Hyperscan bridge qualification sets (consumed by the dedicated Scheme fixture).
+define set hs_fixture_patterns = { "alpha", "b.ta", "gamma|delta" };
+define set hs_fixture_invalid_regex = { "[" };
+define urlset server1_urls = { /, /echo, /observe, /login, /http-parity/observe, /http-parity/missing, /http-parity/blocked, /timeset/route, /vr/true, /vr/predicate-ops, /vr/predicate-exists-missing, /vr/and/ab/a, /vr/and/ab/b, /vr/and/ba/a, /vr/and/ba/b, /vr/and/aonly/a, /vr/and/aonly/b, /vr/and/bonly/a, /vr/and/bonly/b, /vr/and/same-observation, /vr/next/a, /vr/next/b, /vr/next/unrelated, /vr/logic/or/best, /vr/logic/or/tie, /vr/logic/or/probe, /vr/logic/or/step/start, /vr/logic/or/step/choice, /vr/logic/orelse/start, /vr/logic/orelse/a, /vr/logic/orelse/b, /vr/logic/orelse/fallback, /vr/logic/next-and/a, /vr/logic/next-and/b, /vr/logic/next-and/c, /vr/logic/next-and/unrelated, /vr/logic/next-and/same, /vr/logic/var/start, /vr/logic/var/end, /vr/logic/instances/start, /vr/logic/instances/end, /ids/timeout/next/a, /ids/timeout/next/b, /ids/timeout/reset/a, /ids/timeout/reset/b, /ids/timeout/unrelated/a, /ids/timeout/unrelated/no, /ids/timeout/unrelated/b, /ids/timeout/and/a, /ids/timeout/and/b, /ids/timeout/orelse/a, /ids/timeout/orelse/complete, /ids/timeout/orelse/b, /ids/timeout/concurrent/a, /ids/timeout/concurrent/b, /string/direct, /string/cat, /string/format, /string/observable, /string/escape, /string/var/set, /string/var/use, /string/pattern, /string/nested, /string/legacy, /string/mismatch, /string/depth-64, /string/depth-65, /sv3/011a/call/init, /sv3/011a/call/reset, /sv3/011a/call/set, /sv3/011a/call/check, /sv3/011a/api/set, /sv3/011a/api/check, /sv3/011a/pattern-call/reset, /sv3/011a/pattern-call/set, /sv3/011a/pattern-call/check, /sv3/011a/scalar-concurrent/a, /sv3/011a/scalar-concurrent/b, /sv3/011a/scalar-concurrent/check, /sv3/011a/dict-var/set, /sv3/011a/dict-var/check, /sv3/011a/vr-api/set, /sv3/011a/vr-api/check, /sv3/011a/vr-api/report, /sv3/011a/var/start, /sv3/011a/var/end, /sv3/011a/var/and/a, /sv3/011a/var/and/b, /sv3/011a/var/or/probe, /sv3/011a/var/concurrent/start, /sv3/011a/var/concurrent/end, /sv3/011a/expression/report, /sv3/011a/dict-concurrent/set, /sv3/011a/dict-concurrent/check, /sv3/011a/unresolved-index, /sv3/012/reset, /sv3/012/initializer, /sv3/012/ar/set, /sv3/012/ar/check, /sv3/012/dictionary/set, /sv3/012/dictionary/check, /sv3/012/runtime-failure, /sv3/012/runtime-failure/check, /sv3/012/vr/set, /sv3/012/vr/check, /sv3/012/call/set, /sv3/012/call/check, /sv3/012/report, /ips-lab/reset, /ips-lab/observe, /ips-lab/protected };
+define urlset server2_urls = { /data };
+
+// Test-only schedule: its wildcard cron expression must match every minute.
+define timeset timeset_all_007 = { "* * * * * *" };
+define urlset sv3_012_lexical_urls = { /sv3/012/lexical/wildcard/* };
+
+// ARS V3 shared values: uniquely scoped internal qualification fixtures.
+DEFINE OBSERVABLE sv3_011_shared = "initial";
+DEFINE OBSERVABLE sv3_011_zero = 0;
+DEFINE OBSERVABLE sv3_011_false = FALSE;
+DEFINE OBSERVABLE sv3_011_empty = "";
+DEFINE OBSERVABLE sv3_011_null = NULL;
+DEFINE OBSERVABLE sv3_011_undefined = UNDEFINED;
+DEFINE OBSERVABLE sv3a_call_count = 0;
+DEFINE OBSERVABLE sv3a_call_init = CALL "sv3a-call-next" WITH "initialize";
+DEFINE OBSERVABLE sv3a_call_result = "unset";
+DEFINE OBSERVABLE sv3a_call_false = "unset";
+DEFINE OBSERVABLE sv3a_call_null = "unset";
+DEFINE OBSERVABLE sv3a_call_undefined = "unset";
+DEFINE OBSERVABLE sv3a_call_unsupported = "sentinel";
+DEFINE OBSERVABLE sv3a_api_result = FALSE;
+DEFINE OBSERVABLE sv3a_api_false = TRUE;
+DEFINE OBSERVABLE sv3a_api_null = "unset";
+DEFINE OBSERVABLE sv3a_api_undefined = "unset";
+DEFINE OBSERVABLE sv3a_vr_api_value = "unset";
+DEFINE OBSERVABLE sv3a_vr_api_result = FALSE;
+DEFINE OBSERVABLE sv3a_var_integer = 214;
+DEFINE OBSERVABLE sv3a_var_boolean = FALSE;
+DEFINE OBSERVABLE sv3a_call_pattern_result = FALSE;
+DEFINE OBSERVABLE sv3a_pattern_call_count = 0;
+DEFINE OBSERVABLE sv3a_concurrent_scalar_a = "unset";
+DEFINE OBSERVABLE sv3a_concurrent_scalar_b = "unset";
+DEFINE DICTIONARY sv3_011_users = { "mario": "ADMIN", "null-value": NULL };
+DEFINE DICTIONARY sv3_011_sessions = {};
+DEFINE DICTIONARY sv3a_api_dictionary = { "delete-me": "present" };
+DEFINE DICTIONARY sv3a_vr_api_dictionary = {};
+DEFINE DICTIONARY sv3a_var_index_dictionary = {};
+DEFINE DICTIONARY sv3a_concurrent_dictionary = {};
+DEFINE DICTIONARY sv3a_unresolved_index_dictionary = { "sv3a_never_declared": "MUST-NOT-BE-USED-AS-A-STRING" };
+
+(* Fixture 012: initializer and arithmetic runtime destinations. *)
+DEFINE OBSERVABLE sv3_012_init = (2 + 3) * 4;
+DEFINE OBSERVABLE sv3_012_ar_result = 0;
+DEFINE OBSERVABLE sv3_012_mixed = 0;
+DEFINE OBSERVABLE sv3_012_division = 0;
+DEFINE OBSERVABLE sv3_012_subtraction = 0;
+DEFINE OBSERVABLE sv3_012_unary = 0;
+DEFINE OBSERVABLE sv3_012_precedence = 0;
+DEFINE OBSERVABLE sv3_012_failure_sentinel = 7;
+DEFINE OBSERVABLE sv3_012_zero_divisor = 0;
+DEFINE OBSERVABLE sv3_012_vr_result = 0;
+DEFINE OBSERVABLE sv3_012_call_result = 0;
+DEFINE OBSERVABLE sv3_012_call_count = 0;
+DEFINE OBSERVABLE sv3_012_lex_risk = 20;
+DEFINE OBSERVABLE sv3_012_lex_plus = 0;
+DEFINE OBSERVABLE sv3_012_lex_minus = 0;
+DEFINE OBSERVABLE sv3_012_lex_multiply = 0;
+DEFINE OBSERVABLE sv3_012_lex_divide = 0;
+DEFINE OBSERVABLE sv3_012_lex_group = 0;
+DEFINE OBSERVABLE sv3_012_lex_plus_minus = 0;
+DEFINE OBSERVABLE sv3_012_lex_double_minus = 0;
+DEFINE OBSERVABLE sv3_012_lex_precedence_a = 0;
+DEFINE OBSERVABLE sv3_012_lex_precedence_b = 0;
+DEFINE OBSERVABLE sv3_012_lex_call_result = FALSE;
+DEFINE DICTIONARY sv3_012_counters = { "requests": 0 };
+
+// Progressive IPS lab: an Observation sets a quarantine marker; a later IPS reads it.
+DEFINE DICTIONARY ips_quarantine_lab = { "lab-client": FALSE };
+
+DEFINE IPS "SV3A-CALL-INITIALIZER-CHECK"
+    CONDITION http.url is "/sv3/011a/call/init"
+        sv3a_call_init is 1
+        sv3a_call_count is 1
+    ACTION ANSWER 200 "SV3A-CALL-INIT-PASS"
+;
+
+DEFINE IPS "SV3A-CALL-RESET"
+    CONDITION http.url is "/sv3/011a/call/reset"
+    ACTION CALL "sv3a-call-reset" WITH http.url
+        ANSWER 200 "SV3A-CALL-RESET-DONE"
+;
+
+DEFINE IPS "SV3A-CALL-VALUE-SET"
+    CONDITION http.url is "/sv3/011a/call/set"
+    ACTION SET sv3a_call_result = CALL "sv3a-call-next" WITH http.url
+        SET sv3a_call_false = CALL "sv3a-return-false" WITH http.url
+        SET sv3a_call_null = CALL "sv3a-return-null" WITH http.url
+        SET sv3a_call_undefined = CALL "sv3a-return-undefined" WITH http.url
+        SET sv3a_call_unsupported = CALL "sv3a-return-unsupported" WITH http.url
+        ANSWER 200 "SV3A-CALL-SET-DONE"
+;
+
+DEFINE IPS "SV3A-CALL-VALUE-CHECK"
+    CONDITION http.url is "/sv3/011a/call/check"
+        sv3a_call_result is 1
+        sv3a_call_count is 1
+        sv3a_call_false is FALSE
+        sv3a_call_null is NULL
+        sv3a_call_undefined is UNDEFINED
+        sv3a_call_unsupported is "sentinel"
+    ACTION ANSWER 200 "SV3A-CALL-VALUE-PASS"
+;
+
+DEFINE IPS "SV3A-API-ROUNDTRIP-SET"
+    CONDITION http.url is "/sv3/011a/api/set"
+    ACTION SET sv3a_api_result = CALL "sv3a-api-roundtrip" WITH http.url
+        ANSWER 200 "SV3A-API-SET-DONE"
+;
+
+DEFINE IPS "SV3A-API-ROUNDTRIP-CHECK"
+    CONDITION http.url is "/sv3/011a/api/check"
+        sv3a_api_result is TRUE
+        sv3a_api_false is FALSE
+        sv3a_api_null is NULL
+        sv3a_api_undefined is UNDEFINED
+        sv3a_api_dictionary["false"] is FALSE
+        sv3a_api_dictionary["null"] is NULL
+        sv3a_api_dictionary["delete-me"] is UNDEFINED
+    ACTION ANSWER 200 "SV3A-API-ROUNDTRIP-PASS"
+;
+
+DEFINE IPS "SV3A-PATTERN-CALL-ARGUMENT-SET"
+    CONDITION http.url is "/sv3/011a/pattern-call/set"
+    ACTION SET sv3a_call_pattern_result = CALL "sv3a-pattern-argument" WITH http.method PATTERN "^POST$" "POST-MATCH"
+        ANSWER 200 "SV3A-PATTERN-CALL-SET-DONE"
+;
+
+DEFINE IPS "SV3A-PATTERN-CALL-RESET"
+    CONDITION http.url is "/sv3/011a/pattern-call/reset"
+    ACTION CALL "sv3a-pattern-reset" WITH http.url
+        ANSWER 200 "SV3A-PATTERN-CALL-RESET-DONE"
+;
+
+DEFINE IPS "SV3A-PATTERN-CALL-ARGUMENT-CHECK"
+    CONDITION http.url is "/sv3/011a/pattern-call/check"
+        sv3a_call_pattern_result is TRUE
+        sv3a_pattern_call_count is 1
+    ACTION ANSWER 200 "SV3A-PATTERN-CALL-PASS"
+;
+
+DEFINE IPS "SV3A-CONCURRENT-SCALAR-SET-A"
+    CONDITION http.url is "/sv3/011a/scalar-concurrent/a"
+    ACTION SET sv3a_concurrent_scalar_a = "A-WRITTEN"
+        ANSWER 200 "SV3A-SCALAR-A-DONE"
+;
+
+DEFINE IPS "SV3A-CONCURRENT-SCALAR-SET-B"
+    CONDITION http.url is "/sv3/011a/scalar-concurrent/b"
+    ACTION SET sv3a_concurrent_scalar_b = "B-WRITTEN"
+        ANSWER 200 "SV3A-SCALAR-B-DONE"
+;
+
+DEFINE IPS "SV3A-CONCURRENT-SCALAR-CHECK"
+    CONDITION http.url is "/sv3/011a/scalar-concurrent/check"
+        sv3a_concurrent_scalar_a is "A-WRITTEN"
+        sv3a_concurrent_scalar_b is "B-WRITTEN"
+    ACTION ANSWER 200 "SV3A-SCALAR-CONCURRENT-PASS"
+;
+
+DEFINE IPS "SV3A-UNRESOLVED-INDEX"
+    CONDITION http.url is "/sv3/011a/unresolved-index"
+        sv3a_unresolved_index_dictionary[sv3a_never_declared] is UNDEFINED
+        NOT sv3a_unresolved_index_dictionary[sv3a_never_declared] EXISTS
+    ACTION ANSWER 200 "SV3A-UNRESOLVED-INDEX-PASS"
+;
+
+DEFINE IPS "SV3-011-DICT-STATIC"
+    CONDITION http.url is "/sv3/011/dict-static"
+        sv3_011_users["mario"] is "ADMIN"
+    ACTION ANSWER 200 "SV3-DICT-STATIC-PASS"
+;
+
+DEFINE IPS "SV3-011-NULL"
+    CONDITION http.url is "/sv3/011/null"
+        sv3_011_null is NULL
+        sv3_011_null EXISTS
+        sv3_011_users["null-value"] EXISTS
+    ACTION ANSWER 200 "SV3-NULL-PASS"
+;
+
+DEFINE IPS "SV3-011-TYPES"
+    CONDITION http.url is "/sv3/011/types"
+        sv3_011_zero is 0
+        sv3_011_false is FALSE
+        sv3_011_empty is ""
+        NOT sv3_011_zero is "0"
+    ACTION ANSWER 200 "SV3-TYPES-PASS"
+;
+
+DEFINE IPS "SV3-011-UNDEFINED"
+    CONDITION http.url is "/sv3/011/undefined"
+        sv3_011_undefined is UNDEFINED
+        sv3_011_sessions["missing"] is UNDEFINED
+    ACTION ANSWER 200 "SV3-UNDEFINED-PASS"
+;
+
+DEFINE IPS "SV3-011-IPS-SET"
+    CONDITION http.url is "/sv3/011/assign/ar"
+    ACTION SET sv3_011_shared = 100
+        ANSWER 200 "SV3-IPS-SET-DONE"
+;
+
+DEFINE IPS "SV3-011-IPS-CHECK"
+    CONDITION http.url is "/sv3/011/check/ar"
+        sv3_011_shared is 100
+    ACTION ANSWER 200 "SV3-IPS-CHECK-PASS"
+;
+
+DEFINE IPS "SV3-011-DICT-DELETE"
+    CONDITION http.url is "/sv3/011/dict-delete"
+    ACTION SET sv3_011_sessions[net.ipsrc] = UNDEFINED
+        ANSWER 200 "SV3-DICT-DELETE-DONE"
+;
+
+DEFINE IPS "SV3-011-DICT-DELETED-CHECK"
+    CONDITION http.url is "/sv3/011/dict-deleted-check"
+        sv3_011_sessions[net.ipsrc] is UNDEFINED
+    ACTION ANSWER 200 "SV3-DICT-DELETED-PASS"
+;
+
+DEFINE IPS "SV3-011-DICT-OBS-INDEX-SET"
+    CONDITION http.url is "/sv3/011/dict-observable-index-set"
+    ACTION SET sv3_011_sessions[http.cookie["sv3sid"]] = "COOKIE-SESSION"
+        ANSWER 200 "SV3-DICT-OBS-INDEX-SET-DONE"
+;
+
+DEFINE IPS "SV3-011-DICT-OBS-INDEX-CHECK"
+    CONDITION http.url is "/sv3/011/dict-observable-index-check"
+        sv3_011_sessions[http.cookie["sv3sid"]] is "COOKIE-SESSION"
+    ACTION ANSWER 200 "SV3-DICT-OBS-INDEX-PASS"
+;
+
+DEFINE IDS "SV3-011-IDS-SET"
+    CONDITION obs.event is net.send
+        http.url is "/sv3/011/assign/vr"
+    ACTION SET sv3_011_shared = "from-vr"
+;
+
+DEFINE IPS "SV3-011-IDS-TRIGGER"
+    CONDITION http.url is "/sv3/011/assign/vr"
+    ACTION ANSWER 200 "SV3-IDS-SET-DONE"
+;
+
+DEFINE IPS "SV3-011-IDS-CHECK"
+    CONDITION http.url is "/sv3/011/check/vr"
+        sv3_011_shared is "from-vr"
+    ACTION ANSWER 200 "SV3-IDS-CHECK-PASS"
+;
+
+DEFINE IDS "SV3A-DICTIONARY-VAR-INDEX"
+    CONDITION
+        obs.event is net.send
+        http.url is "/sv3/011a/dict-var/set"
+    VAR
+        saved_sid = http.cookie["sv3sid"]
+    ACTION SET sv3a_var_index_dictionary[saved_sid] = "VAR-INDEX-VALUE"
+;
+
+DEFINE IPS "SV3A-DICTIONARY-VAR-INDEX-ANSWER"
+    CONDITION http.url is "/sv3/011a/dict-var/set"
+    ACTION ANSWER 200 "SV3A-DICT-VAR-SET-DONE"
+;
+
+DEFINE IPS "SV3A-DICTIONARY-VAR-INDEX-CHECK"
+    CONDITION http.url is "/sv3/011a/dict-var/check"
+        sv3a_var_index_dictionary[http.cookie["sv3sid"]] is "VAR-INDEX-VALUE"
+    ACTION ANSWER 200 "SV3A-DICT-VAR-INDEX-PASS"
+;
+
+DEFINE IDS "SV3A-IDS-API-WRITE"
+    CONDITION
+        obs.event is net.send
+        http.url is "/sv3/011a/vr-api/set"
+    ACTION SET sv3a_vr_api_result = CALL "sv3a-vr-api-write" WITH http.url
+;
+
+DEFINE IPS "SV3A-IDS-API-WRITE-ANSWER"
+    CONDITION http.url is "/sv3/011a/vr-api/set"
+    ACTION ANSWER 200 "SV3A-IDS-API-SET-DONE"
+;
+
+DEFINE IPS "SV3A-IDS-API-CHECK"
+    CONDITION http.url is "/sv3/011a/vr-api/check"
+        sv3a_vr_api_result is TRUE
+        sv3a_vr_api_value is "written-by-guile"
+        sv3a_vr_api_dictionary["vr-key"] is 214
+    ACTION ANSWER 200 "SV3A-IDS-API-CHECK-PASS"
+;
+
+DEFINE IDS "SV3A-GUILE-TO-IDS-READ"
+    CONDITION
+        obs.event is net.send
+        http.url is "/sv3/011a/vr-api/report"
+        sv3a_vr_api_value is "written-by-guile"
+        sv3a_vr_api_dictionary["vr-key"] is 214
+    ACTION REPORT sv3a_guile_to_vr { FORMAT { "GUILE-IDS={}:{}", sv3a_vr_api_value, sv3a_vr_api_dictionary["vr-key"] } }
+;
+
+DEFINE IDS "SV3A-VAR-NEXT-TYPED-SOURCE"
+    CONDITION
+        obs.event is net.send
+        http.url is "/sv3/011a/var/start"
+    VAR
+        saved_integer = sv3a_var_integer
+        saved_boolean = sv3a_var_boolean
+    NEXT
+        obs.event is net.send
+        http.url is "/sv3/011a/var/end"
+        ACTION REPORT sv3a_var_next { FORMAT { "VAR={}:{}", saved_integer, saved_boolean } }
+;
+
+DEFINE IDS "SV3A-VAR-AND-TYPED-SOURCE"
+    CONDITION
+        (http.url is "/sv3/011a/var/and/a"
+         VAR saved_and_integer = sv3a_var_integer)
+        AND
+        (http.url is "/sv3/011a/var/and/b"
+         ACTION REPORT sv3a_var_and { FORMAT { "AND={}", saved_and_integer } })
+;
+
+DEFINE IDS "SV3A-VAR-OR-PROBE-TYPED-SOURCE"
+    CONDITION
+        (http.url is "/sv3/011a/var/or/probe"
+         VAR probe_integer = sv3a_var_integer
+         ACTION REPORT sv3a_or_loser { "OR-LOSER" })
+        OR
+        (http.url is "/sv3/011a/var/or/probe" http.method is HTTP.POST
+         ACTION REPORT sv3a_or_winner { FORMAT { "WINNER={}", probe_integer } })
+;
+
+DEFINE IDS "SV3A-VAR-CONCURRENT-INSTANCES"
+    CONDITION
+        obs.event is net.send
+        http.url is "/sv3/011a/var/concurrent/start"
+    VAR
+        saved_tx = http.query["tx"]
+        saved_integer = sv3a_var_integer
+    NEXT
+        obs.event is net.send
+        http.url is "/sv3/011a/var/concurrent/end"
+        http.query["tx"] is saved_tx
+        ACTION REPORT sv3a_var_concurrent { FORMAT { "TX={};VALUE={}", saved_tx, saved_integer } }
+;
+
+DEFINE IDS "SV3A-EXPRESSION-CONSUMERS"
+    CONDITION
+        obs.event is net.send
+        http.url is "/sv3/011a/expression/report"
+    ACTION REPORT sv3a_expression { FORMAT { "METHOD={};CAT={}", http.method PATTERN "^POST$" "POST-MATCH", CAT { http.method, http.url } } }
+;
+
+DEFINE IPS "SV3A-DICTIONARY-CONCURRENT-SET"
+    CONDITION http.url is "/sv3/011a/dict-concurrent/set"
+    ACTION SET sv3a_concurrent_dictionary[http.cookie["sv3sid"]] = "isolated"
+        ANSWER 200 "SV3A-DICT-CONCURRENT-SET-DONE"
+;
+
+DEFINE IPS "SV3A-DICTIONARY-CONCURRENT-CHECK"
+    CONDITION http.url is "/sv3/011a/dict-concurrent/check"
+        sv3a_concurrent_dictionary[http.cookie["sv3sid"]] is "isolated"
+    ACTION ANSWER 200 "SV3A-DICT-CONCURRENT-CHECK-PASS"
+;
+
+// IDS / IDS: detect the inert signature on /observe and issue a report.
+// IPS routing still forwards this URL to server1, so the request is allowed.
+DEFINE IDS "LAB_DETECT"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/observe"
+        CALL "lab-matched" WITH "lab-vr", "lab_signatures", "true", http.data["0_FULL_DATA"], "false"
+    ACTION
+        REPORT lab { CAT { "WAF-IDS: POST /observe; firma rilevata" } }
+    ;
+
+// IPS / IPS: block this path when a signature is present. No redirect follows.
+DEFINE IPS "LAB_BLOCK"
+    CONDITION
+        http.method is HTTP.POST
+        http.url is "/lab"
+        CALL "lab-matched" WITH "lab-ar", "lab_signatures", "true", http.data["0_FULL_DATA"], "false"
+    ACTION
+        ANSWER "WAF: richiesta bloccata nel laboratorio"
+    ;
+
+// HTTP PARITY: query and request body are independent namespaces. The same
+// key deliberately carries different values in the URI and form body.
+DEFINE IPS "HTTP-PARITY-PAIR-007"
+    CONDITION
+        http.url is "/http-parity/pair"
+        http.query["same"] is "query"
+        http.data["same"] is "body"
+        NOT EXISTS http.query["body_only"]
+        http.data["0_FULL_DATA"] is "same=body&body_only=present&empty="
+    ACTION
+        ANSWER 200 "HTTP-PARITY-PAIR"
+    ;
+
+// A submitted empty field exists and compares as the empty string.
+DEFINE IPS "HTTP-PARITY-EMPTY-007"
+    CONDITION
+        http.url is "/http-parity/empty"
+        EXISTS http.data["empty"]
+        http.data["empty"] is ""
+    ACTION
+        ANSWER 200 "HTTP-PARITY-EMPTY-PRESENT"
+    ;
+
+// A missing key must not be confused with the present-empty field above.
+DEFINE IPS "HTTP-PARITY-MISSING-007"
+    CONDITION
+        http.url is "/http-parity/missing"
+        EXISTS http.data["missing"]
+    ACTION
+        ANSWER 200 "HTTP-PARITY-SHOULD-NOT-MATCH"
+    ;
+
+// JSON is available both as parsed fields and as the exact raw body sentinel.
+DEFINE IPS "HTTP-PARITY-JSON-007"
+    CONDITION
+        http.url is "/http-parity/json"
+        http.data["same"] is "body-json"
+        http.data["0_FULL_DATA"] is "{\"same\":\"body-json\",\"raw\":\"kept\"}"
+    ACTION
+        ANSWER 200 "HTTP-PARITY-JSON"
+    ;
+
+// A matched block responds locally. This path is also in server1_urls so the
+// test can prove that a blocked request never arrives at the backend.
+DEFINE IPS "HTTP-PARITY-BLOCK-007"
+    CONDITION
+        http.url is "/http-parity/blocked"
+        http.data["deny"] is "yes"
+    ACTION
+        ANSWER 403 "HTTP-PARITY-BLOCKED"
+    ;
+
+// This IDS tests the indexed query and body fields in its predicate and then
+// serializes both values. The raw body sentinel is covered by the IPS parity
+// cases; keeping it out here isolates the query/body namespace check.
+DEFINE IDS "HTTP-PARITY-OBSERVATION-007"
+    CONDITION
+        obs.event is net.send
+        http.url is "/http-parity/observe"
+        http.query["same"] is "query"
+        http.data["same"] is "body"
+    ACTION
+        REPORT http_parity { FORMAT { "query={} body={}", http.query["same"], http.data["same"] } }
+    ;
+
+// Conformance IPS basics. Keep these before the generic routing rules.
+DEFINE IPS "IPS-001"
+    CONDITION
+        http.url is "/ar/001"
+    ACTION
+        ANSWER "IPS-001"
+    ;
+
+DEFINE IPS "IPS-002"
+    CONDITION
+        http.method is HTTP.GET
+        http.url is "/ar/002"
+    ACTION
+        ANSWER "IPS-002"
+    ;
+
+// Deliberately overlapping: source-order first-match must answer FIRST.
+DEFINE IPS "IPS-FIRST-001-FIRST"
+    CONDITION
+        http.url is "/ar/first"
+    ACTION
+        ANSWER "IPS-FIRST"
+    ;
+DEFINE IPS "IPS-FIRST-001-SECOND"
+    CONDITION
+        http.url is "/ar/first"
+    ACTION
+        ANSWER "IPS-SECOND"
+    ;
+
+// Focused common-evaluator coverage. These stay in the single laboratory
+// rules file and use unique URLs so they cannot affect routing fixtures.
+DEFINE IPS "IPS-PRED-SCALAR-IS"
+    CONDITION
+        http.url is "/ar/predicate/scalar"
+    ACTION
+        ANSWER "IPS-PRED-SCALAR-IS"
+    ;
+
+DEFINE IPS "IPS-PRED-INDEX-IS"
+    CONDITION
+        http.url is "/ar/predicate/index-is"
+        http.query["q"] is "one"
+    ACTION
+        ANSWER "IPS-PRED-INDEX-IS"
+    ;
+
+DEFINE IPS "IPS-PRED-EXISTS-PRESENT"
+    CONDITION
+        http.url is "/ar/predicate/exists-present"
+        EXISTS http.query["q"]
+    ACTION
+        ANSWER "IPS-PRED-EXISTS-PRESENT"
+    ;
+
+DEFINE IPS "IPS-PRED-EXISTS-MISSING"
+    CONDITION
+        http.url is "/ar/predicate/exists-missing"
+        EXISTS http.query["q"]
+    ACTION
+        ANSWER "IPS-PRED-EXISTS-MISSING"
+    ;
+
+DEFINE IPS "IPS-PRED-IS-IN"
+    CONDITION
+        http.url is "/ar/predicate/is-in"
+        http.query["q"] is in predicate_values
+    ACTION
+        ANSWER "IPS-PRED-IS-IN"
+    ;
+
+DEFINE IPS "IPS-PRED-NOT-PATTERN"
+    CONDITION
+        NOT http.method is HTTP.POST
+        http.url is "/ar/predicate/not-pattern"
+        http.query["q"] is "two" PATTERN "^one$" "two"
+    ACTION
+        ANSWER "IPS-PRED-NOT-PATTERN"
+    ;
+
+DEFINE IPS "IPS-PRED-IPDST"
+    CONDITION
+        http.url is "/ar/predicate/ipdst"
+        net.ipdst is "127.0.0.1:32456"
+    ACTION
+        ANSWER "IPS-PRED-IPDST"
+    ;
+
+// Local ANSWER status coverage. These rules stay ahead of the generic routes.
+DEFINE IPS "IPS-ANSWER-LEGACY"
+    CONDITION http.url is "/ar/answer/legacy"
+    ACTION ANSWER "ANSWER-LEGACY-200"
+;
+DEFINE IPS "IPS-ANSWER-LEGACY-VAR"
+    CONDITION http.url is "/ar/answer/legacy-var"
+    ACTION ANSWER answer_body = "ANSWER-VAR-DEFAULT-200"
+;
+DEFINE IPS "IPS-ANSWER-200"
+    CONDITION http.url is "/ar/answer/200"
+    ACTION ANSWER 200 "ANSWER-STATUS-200"
+;
+DEFINE IPS "IPS-ANSWER-401"
+    CONDITION http.url is "/ar/answer/401"
+    ACTION ANSWER 401 "ANSWER-STATUS-401"
+;
+DEFINE IPS "IPS-ANSWER-403"
+    CONDITION http.url is "/ar/answer/403"
+    ACTION ANSWER 403 "ANSWER-STATUS-403"
+;
+DEFINE IPS "IPS-ANSWER-404"
+    CONDITION http.url is "/ar/answer/404"
+    ACTION ANSWER 404 "ANSWER-STATUS-404"
+;
+DEFINE IPS "IPS-ANSWER-VAR-DEFAULT"
+    CONDITION http.url is "/ar/answer/var-default"
+    ACTION ANSWER 401 auth_message = "ANSWER-VAR-DEFAULT-401"
+;
+DEFINE IPS "IPS-ANSWER-FILE-404"
+    CONDITION http.url is "/ar/answer/file-404"
+    ACTION ANSWER 404 "/lab/answer404.html"
+;
+DEFINE IPS "IPS-ANSWER-INVALID-STATUS"
+    CONDITION http.url is "/ar/answer/invalid-status"
+    ACTION ANSWER 99 "ANSWER-INVALID-FALLBACK"
+;
+
+// TIMESET membership is tested against the request's materialized OBS.TIME.
+// The all-minute rule blocks one path; the second path demonstrates ordinary
+// IPS routing. See run-timeset-tests.sh for positive/negative HTTP oracles.
+DEFINE IPS "TIMESET-BLOCK-007"
+    CONDITION
+        http.url is "/timeset/block"
+        obs.time is in timeset_all_007
+    ACTION
+        ANSWER 403 "TIMESET-BLOCKED"
+;
+
+DEFINE IPS "TIMESET-ROUTE-007"
+    CONDITION
+        http.url is "/timeset/route"
+        obs.time is in timeset_all_007
+    ACTION
+        tcp.redirect "127.0.0.1:5000"
+;
+
+
+// Allowed service routes: tcp.redirect is the syntax used by the working
+// sdc-1604.ars example; the target is a host-local backend port.
+(* Regression routes precede the general URLSET forwarding rule. *)
+(* Typed arithmetic v3.012: le espressioni vengono materializzate prima del SET. *)
+DEFINE IPS "SV3-012-RESET"
+    CONDITION http.url is "/sv3/012/reset"
+    ACTION SET sv3_012_counters["requests"] = 0
+        SET sv3_012_call_result = 0
+        SET sv3_012_call_count = 0
+        SET sv3_012_vr_result = 0
+        SET sv3_012_ar_result = 0
+        SET sv3_012_mixed = 0
+        SET sv3_012_division = 0
+        SET sv3_012_subtraction = 0
+        SET sv3_012_unary = 0
+        SET sv3_012_precedence = 0
+        ANSWER 200 "SV3-012-RESET-DONE"
+;
+
+DEFINE IPS "SV3-012-INITIALIZER-CHECK"
+    CONDITION http.url is "/sv3/012/initializer"
+        sv3_012_init IS 20
+    ACTION ANSWER 200 "SV3-012-INITIALIZER-PASS"
+;
+
+DEFINE IPS "SV3-012-IPS-SET"
+    CONDITION http.url is "/sv3/012/ar/set"
+    ACTION
+        SET sv3_012_ar_result = sv3_012_ar_result + 30
+        SET sv3_012_mixed = sv3_012_ar_result + 2.5
+        SET sv3_012_division = sv3_012_ar_result / 6
+        SET sv3_012_subtraction = sv3_012_ar_result - 25
+        SET sv3_012_unary = -(sv3_012_ar_result / 5)
+        SET sv3_012_precedence = 2 + 3 * sv3_012_ar_result
+        ANSWER 200 "SV3-012-IPS-SET-DONE"
+;
+
+DEFINE IPS "SV3-012-IPS-CHECK"
+    CONDITION http.url is "/sv3/012/ar/check"
+        sv3_012_ar_result IS 30
+        sv3_012_ar_result IS 10 + 20
+        sv3_012_mixed IS 32.5
+        sv3_012_division IS 5.0
+        sv3_012_subtraction IS 5
+        sv3_012_unary IS -6
+        sv3_012_precedence IS 92
+    ACTION ANSWER 200 "SV3-012-IPS-ARITHMETIC-PASS"
+;
+
+DEFINE IPS "SV3-012-DICTIONARY-SET"
+    CONDITION http.url is "/sv3/012/dictionary/set"
+    ACTION SET sv3_012_counters["requests"] = sv3_012_counters["requests"] + 1
+        ANSWER 200 "SV3-012-DICTIONARY-SET-DONE"
+;
+
+DEFINE IPS "SV3-012-DICTIONARY-CHECK"
+    CONDITION http.url is "/sv3/012/dictionary/check"
+        sv3_012_counters["requests"] IS 1
+    ACTION ANSWER 200 "SV3-012-DICTIONARY-PASS"
+;
+
+DEFINE IPS "SV3-012-RUNTIME-FAILURE"
+    CONDITION http.url is "/sv3/012/runtime-failure"
+    ACTION SET sv3_012_failure_sentinel = 10 / sv3_012_zero_divisor
+        ANSWER 200 "SV3-012-RUNTIME-FAILURE-ATTEMPTED"
+;
+
+DEFINE IPS "SV3-012-RUNTIME-FAILURE-CHECK"
+    CONDITION http.url is "/sv3/012/runtime-failure/check"
+        sv3_012_failure_sentinel IS 7
+    ACTION ANSWER 200 "SV3-012-FAILED-SET-UNCHANGED"
+;
+
+DEFINE IDS "SV3-012-VAR-ARITHMETIC"
+    CONDITION
+        http.url is "/sv3/012/vr/set"
+        VAR local_score = sv3_012_ar_result + 5
+        ACTION SET sv3_012_vr_result = local_score * 2
+;
+
+DEFINE IPS "SV3-012-IDS-ARITHMETIC-CHECK"
+    CONDITION http.url is "/sv3/012/vr/check"
+        sv3_012_vr_result IS 70
+    ACTION ANSWER 200 "SV3-012-IDS-VAR-PASS"
+;
+
+// The IDS trigger is a synthetic endpoint; acknowledge it locally before the
+// general server1 URLSET fallback. IDS observation processing remains separate.
+DEFINE IPS "SV3-012-IDS-TRIGGER-ACK"
+    CONDITION http.url is "/sv3/012/vr/set"
+    ACTION ANSWER 200 "SV3-012-IDS-TRIGGER-ACK"
+;
+
+DEFINE IPS "SV3-012-CALL-ARGUMENT-ARITHMETIC"
+    CONDITION http.url is "/sv3/012/call/set"
+    ACTION SET sv3_012_call_result = CALL "sv3-012-number-argument" WITH 1 + 2
+        ANSWER 200 "SV3-012-CALL-SET-DONE"
+;
+
+DEFINE IPS "SV3-012-CALL-ARGUMENT-CHECK"
+    CONDITION http.url is "/sv3/012/call/check"
+        sv3_012_call_result IS 3
+        sv3_012_call_count IS 1
+    ACTION ANSWER 200 "SV3-012-CALL-ARGUMENT-PASS"
+;
+
+(* Lexical normalization: operators need no surrounding whitespace. *)
+DEFINE IPS "SV3-012-LEXICAL-ARITHMETIC-SET"
+    CONDITION http.url is "/sv3/012/lexical/set"
+    ACTION
+        SET sv3_012_lex_plus = sv3_012_lex_risk+10
+        SET sv3_012_lex_minus = sv3_012_lex_risk-10
+        SET sv3_012_lex_multiply = sv3_012_lex_risk*2
+        SET sv3_012_lex_divide = sv3_012_lex_risk/2
+        SET sv3_012_lex_group = (sv3_012_lex_risk+10)*2
+        SET sv3_012_lex_plus_minus = sv3_012_lex_risk+-2
+        SET sv3_012_lex_double_minus = sv3_012_lex_risk--2
+        SET sv3_012_lex_precedence_a = 10-3*2
+        SET sv3_012_lex_precedence_b = 10/2+3
+        ANSWER 200 "SV3-012-LEXICAL-SET-DONE"
+;
+
+DEFINE IPS "SV3-012-LEXICAL-ARITHMETIC-CHECK"
+    CONDITION http.url is "/sv3/012/lexical/check"
+        sv3_012_lex_plus IS 30
+        sv3_012_lex_minus IS 10
+        sv3_012_lex_multiply IS 40
+        sv3_012_lex_divide IS 10.0
+        sv3_012_lex_group IS 60
+        sv3_012_lex_plus_minus IS 18
+        sv3_012_lex_double_minus IS 22
+        sv3_012_lex_precedence_a IS 4
+        sv3_012_lex_precedence_b IS 8.0
+    ACTION ANSWER 200 "SV3-012-LEXICAL-CHECK-PASS"
+;
+
+DEFINE IPS "SV3-012-LEXICAL-CALL-PATTERN"
+    CONDITION http.url is "/sv3/012/lexical/call"
+    ACTION SET sv3_012_lex_call_result = CALL sv3a-pattern-argument WITH HTTP.METHOD PATTERN "^P[O]+ST$" "POST-MATCH"
+        ANSWER 200 "SV3-012-LEXICAL-CALL-DONE"
+;
+
+DEFINE IPS "SV3-012-LEXICAL-CALL-CHECK"
+    CONDITION http.url is "/sv3/012/lexical/call/check"
+        sv3_012_lex_call_result IS TRUE
+    ACTION ANSWER 200 "SV3-012-LEXICAL-CALL-PASS"
+;
+
+DEFINE IPS "SV3-012-LEXICAL-URLSET-WILDCARD"
+    CONDITION http.url is in sv3_012_lexical_urls
+    ACTION ANSWER 200 "SV3-012-LEXICAL-URLSET-PASS"
+;
+
+DEFINE IDS "SV3-012-REPORT-ARITHMETIC"
+    CONDITION
+        http.url is "/sv3/012/report"
+        ACTION REPORT sv3_012_numeric_report {
+            "VALUE=", 2 + 3 * 4, ";FORMAT=",
+            FORMAT("{}", 10 / 2)
+        }
+;
+
+// Keep the report probe HTTP-successful while its IDS observation is emitted.
+// This exact route must precede LAB_SERVER1: the backend fixture does not own
+// this synthetic endpoint and would otherwise return 404 for POST.
+DEFINE IPS "SV3-012-REPORT-HTTP-ACK"
+    CONDITION http.url is "/sv3/012/report"
+    ACTION ANSWER 200 "SV3-012-REPORT-ACK"
+;
+
+// Demonstration of cooperative, post-event mitigation. The observation request
+// is still forwarded; only a subsequent protected request is denied.
+DEFINE IPS "IPS-LAB-RESET"
+    CONDITION http.url is "/ips-lab/reset"
+    ACTION SET ips_quarantine_lab["lab-client"] = FALSE
+        ANSWER 200 "IPS-LAB-RESET"
+;
+
+DEFINE IPS "IPS-LAB-PROTECTED"
+    CONDITION http.url is "/ips-lab/protected"
+        ips_quarantine_lab[http.query["client"]] is TRUE
+    ACTION ANSWER 403 "IPS-LAB-QUARANTINED"
+;
+
+DEFINE IDS "IPS-LAB-OBSERVE-AND-QUARANTINE"
+    CONDITION
+        obs.event is net.send
+        http.url is "/ips-lab/observe"
+        http.query["client"] is "lab-client"
+    ACTION
+        SET ips_quarantine_lab[http.query["client"]] = TRUE
+        REPORT ips_quarantine_lab_report { "IPS-LAB-QUARANTINE-SET" }
+;
+
+DEFINE IPS "LAB_SERVER1"
+    CONDITION
+        http.url is in server1_urls
+    ACTION
+        tcp.redirect "127.0.0.1:5000"
+    ;
+
+// IDS observation-time detection through the same precompiled TIMESET handle.
+DEFINE IDS "TIMESET-DETECT-007"
+    CONDITION
+        obs.event is net.send
+        http.url is "/timeset/route"
+        obs.time is in timeset_all_007
+    ACTION
+        REPORT timeset_detect { "TIMESET-IDS-MATCH" }
+;
+
+DEFINE IPS "LAB_SERVER2"
+    CONDITION
+        http.url is in server2_urls
+    ACTION
+        tcp.redirect "127.0.0.1:5001"
+    ;
+
+// ============================================================
+// ESEMPI DIDATTICI — NON ATTIVI
+// Sono commenti deliberati: gli esempi mostrano costrutti presenti
+// nel parser o in sdc-1604.ars senza cambiare le regole VERIFIED.
+// ============================================================
+// Filtro combinato per metodo, URL e presenza di header.
+// DEFINE IPS "DEMO_GET_CON_HEADER"
+//     CONDITION
+//         http.method is HTTP.GET
+//         http.url is "/public"
+//         exists http.header["Accept"]
+//     ACTION
+//         tcp.redirect "127.0.0.1:5000"
+//     ;
+
+// Risposta locale diretta, forma ANSWER supportata dal parser.
+// DEFINE IPS "DEMO_RISPOSTA"
+//     CONDITION
+//         http.url is "/maintenance"
+//     ACTION
+//         ANSWER "Servizio temporaneamente non disponibile"
+//     ;
+
+// Redirect HTTP: il parser riconosce HTTP.REDIRECT; collaudare il
+// comportamento sul deployment prima di attivare la regola.
+// DEFINE IPS "DEMO_REDIRECT_HTTP"
+//     CONDITION
+//         http.url is "/old"
+//     ACTION
+//         HTTP.REDIRECT "/new"
+//     ;
+
+// Mutazione di set e callback di rate limiting ricavate dall'esempio
+// reale sdc-1604.ars/.scm. La funzione RateLimit non è definita qui.
+// DEFINE set ipclient_bloccati = { };
+// DEFINE IPS "DEMO_RATE_LIMIT"
+//     CONDITION
+//         http.method is HTTP.GET
+//         http.url is "/rest"
+//         exists http.query["q"]
+//         ! net.ipsrc is in ipclient_bloccati ":.*" ""
+//         CALL "RateLimit" WITH net.ipsrc, ipclient_bloccati
+//     ACTION
+//         tcp.redirect "127.0.0.1:5000"
+//     ;
+
+// Correlazione IDS minimale: la grammatica accetta NEXT(expr).
+// Adattare evento, report e contesto all'applicazione prima di attivarla.
+// DEFINE IDS "DEMO_CORRELAZIONE"
+//     CONDITION
+//         (obs.event is net.send)
+//         NEXT(
+//             obs.event is net.recv
+//             ACTION
+//                 REPORT demo { CAT { "scambio osservato" } }
+//         )
+//     ;
+
+
+// ==================================================
+// STRING EXPRESSION CONFORMANCE
+// ==================================================
+// Each rule uses a distinct URL and REPORT target. Direct lists, CAT and
+// FORMAT are expected to use the same StringExpression evaluator.
+DEFINE IDS "REPORT_DIRECT_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/direct"
+    ACTION
+        REPORT report_direct { "METHOD=", http.method, " KIND=STRING" }
+    ;
+
+DEFINE IDS "REPORT_CAT_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/cat"
+    ACTION
+        REPORT report_cat { CAT { "METHOD=", http.method, " KIND=STRING" } }
+    ;
+
+DEFINE IDS "REPORT_FORMAT_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/format"
+    ACTION
+        REPORT report_format { FORMAT { "METHOD={} KIND={}", http.method, "STRING" } }
+    ;
+
+DEFINE IDS "STRING_OBSERVABLE_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/observable"
+    ACTION
+        REPORT report_observable { CAT { "METHOD=", http.method, " URL=", http.url, " PROBE=", http.header["X-Probe"] } }
+    ;
+
+DEFINE IDS "FORMAT_ESCAPE_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/escape"
+    ACTION
+        REPORT report_escape { FORMAT { "{{{}}}", http.method } }
+    ;
+
+// VAR is captured by the first IDS leaf, then read by a later NEXT leaf.
+DEFINE IDS "STRING_VAR_NEXT_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/var/set"
+    VAR
+        saved_method = http.method
+    NEXT
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/var/use"
+        ACTION
+            REPORT report_var { FORMAT { "VAR={}", saved_method } }
+    ;
+
+DEFINE IDS "STRING_PATTERN_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/pattern"
+    ACTION
+        REPORT report_pattern { CAT { "METHOD=", http.method PATTERN "^GET$" "POST" } }
+    ;
+
+DEFINE IDS "STRING_NESTED_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/nested"
+    ACTION
+        REPORT report_nested { CAT { "NEST=", FORMAT { "{}:{}", http.method, http.url } } }
+    ;
+
+DEFINE IDS "REPORT_LEGACY_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/legacy"
+    ACTION
+        REPORT report_legacy { CAT { "WAF-IDS: POST /observe; firma rilevata" } }
+    ;
+
+// FORMAT mismatch is detected during evaluation, so the rule is safe in the
+// shared suite. Expected: diagnostic, no record, process remains alive.
+DEFINE IDS "FORMAT_MISMATCH_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/mismatch"
+    ACTION
+        REPORT report_mismatch { FORMAT { "MISMATCH={} {}", http.method } }
+    ;
+
+// The REPORT adds an implicit CAT root. 63 explicit CAT nodes plus that root
+// keep the deepest leaf at evaluator depth 64 and must succeed.
+DEFINE IDS "STRING_DEPTH_64_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/depth-64"
+    ACTION
+        REPORT report_depth_64 {  CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { "DEPTH-OK" } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+    ;
+
+// 64 explicit CAT nodes plus the implicit REPORT CAT make the leaf depth 65;
+// the runtime guard must reject it in a controlled way without a report row.
+DEFINE IDS "STRING_DEPTH_65_001"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.GET
+        http.url is "/string/depth-65"
+    ACTION
+        REPORT report_depth_65 { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { CAT { "DEPTH-OK" } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } } }
+    ;
+
+// Basic IDS logic conformance. Query case values isolate stateful runs.
+DEFINE IDS "VR_TRUE_001"
+    CONDITION
+        http.url is "/vr/true"
+        TRUE
+    ACTION
+        REPORT logic_true { "TRUE-HIT" }
+    ;
+
+DEFINE IDS "PREDICATE_OPS_001"
+    CONDITION
+        http.url is "/vr/predicate-ops"
+        EXISTS http.query["present"]
+        http.query["q"] is in predicate_values
+        NOT http.query["blocked"] is "yes"
+        http.query["pattern"] is "two" PATTERN "^one$" "two"
+    ACTION
+        REPORT predicate_ops { "PREDICATE-OPS-PASS" }
+    ;
+
+DEFINE IDS "PREDICATE_EXISTS_MISSING_001"
+    CONDITION
+        http.url is "/vr/predicate-exists-missing"
+        EXISTS http.query["missing"]
+    ACTION
+        REPORT predicate_exists_missing { "UNEXPECTED-EXISTS" }
+    ;
+
+DEFINE IDS "VR_AND_AB_001"
+    CONDITION
+        (http.url is "/vr/and/ab/a")
+        AND
+        (http.url is "/vr/and/ab/b"
+         ACTION REPORT logic_and_ab { "AND-COMPLETE" })
+    ;
+DEFINE IDS "VR_AND_BA_001"
+    CONDITION
+        (http.url is "/vr/and/ba/a")
+        AND
+        (http.url is "/vr/and/ba/b"
+         ACTION REPORT logic_and_ba { "AND-COMPLETE" })
+    ;
+DEFINE IDS "VR_AND_A_ONLY_001"
+    CONDITION
+        (http.url is "/vr/and/aonly/a")
+        AND
+        (http.url is "/vr/and/aonly/b"
+         ACTION REPORT logic_and_aonly { "UNEXPECTED-AND" })
+    ;
+DEFINE IDS "VR_AND_B_ONLY_001"
+    CONDITION
+        (http.url is "/vr/and/bonly/a")
+        AND
+        (http.url is "/vr/and/bonly/b"
+         ACTION REPORT logic_and_bonly { "UNEXPECTED-AND" })
+    ;
+DEFINE IDS "VR_AND_SAME_OBS_001"
+    CONDITION
+        (http.url is "/vr/and/same-observation")
+        AND
+        (http.url is "/vr/and/same-observation"
+         ACTION REPORT logic_and_same { "AND-SAME-OBS-COMPLETE" })
+    ;
+
+DEFINE IDS "VR_NEXT_AB_001"
+    CONDITION
+        http.url is "/vr/next/a" http.query["case"] is "ab"
+    NEXT
+        http.url is "/vr/next/b" http.query["case"] is "ab"
+        ACTION REPORT logic_next { "NEXT-COMPLETE" }
+    ;
+DEFINE IDS "VR_NEXT_BA_001"
+    CONDITION
+        http.url is "/vr/next/a" http.query["case"] is "b-first"
+    VAR
+        saved_tx = http.query["tx"]
+    NEXT
+        http.url is "/vr/next/b" http.query["case"] is "b-first"
+        http.query["tx"] is saved_tx
+        ACTION REPORT logic_next_b_first { "UNEXPECTED-NEXT" }
+    ;
+DEFINE IDS "VR_NEXT_UNRELATED_001"
+    CONDITION
+        http.url is "/vr/next/a" http.query["case"] is "unrelated"
+    NEXT
+        http.url is "/vr/next/b" http.query["case"] is "unrelated"
+        ACTION REPORT logic_next { "NEXT-COMPLETE" }
+    ;
+
+// OR selects the complete candidate with highest specificity for this Observation.
+DEFINE IDS "VR_OR_BEST_008B"
+    CONDITION
+        (http.url is "/vr/logic/or/best"
+         ACTION REPORT logic_or_best { "OR-BEST-A" })
+        OR
+        (http.url is "/vr/logic/or/best" http.method is HTTP.GET
+         ACTION REPORT logic_or_best { "OR-BEST-B" })
+    ;
+
+DEFINE IDS "VR_OR_TIE_008B"
+    CONDITION
+        (http.url is "/vr/logic/or/tie"
+         ACTION REPORT logic_or_tie { "OR-TIE-FIRST" })
+        OR
+        (http.url is "/vr/logic/or/tie"
+         ACTION REPORT logic_or_tie { "OR-TIE-SECOND" })
+    ;
+
+// Branch A carries one completed NEXT step before its current A2 candidate.
+DEFINE IDS "VR_OR_CURRENT_STEP_008B"
+    CONDITION
+        (
+            http.url is "/vr/logic/or/step/start"
+                ACTION REPORT logic_or_step { "OR-CURRENT-STEP-A" }
+            NEXT
+            http.url is "/vr/logic/or/step/choice"
+        )
+        OR
+        (http.url is "/vr/logic/or/step/choice" http.method is HTTP.GET
+         ACTION REPORT logic_or_step { "OR-CURRENT-STEP-B" })
+    ;
+
+// The losing probe has a VAR and REPORT; neither may persist or execute.
+DEFINE IDS "VR_OR_PROBE_NONMUTATING_008B"
+    CONDITION
+        (http.url is "/vr/logic/or/probe"
+         VAR
+             loser_saved = http.url
+         ACTION REPORT logic_or_probe { "OR-PROBE-LOSER" })
+        OR
+        (http.url is "/vr/logic/or/probe" http.method is HTTP.GET
+         ACTION REPORT logic_or_probe { FORMAT { "WINNER={}", loser_saved } })
+    ;
+
+// Correlate every OR ELSE candidate on the same application Observation.
+// Backend response observations have no HTTP request URL/query and therefore
+// cannot consume the TRUE fallback while the rule waits at this NEXT stage.
+DEFINE IDS "VR_ORELSE_A_008B"
+    CONDITION
+        http.url is "/vr/logic/orelse/start" http.query["case"] is "orelse-a"
+    NEXT
+        (
+            (http.url is "/vr/logic/orelse/a" http.query["case"] is "orelse-a"
+             ACTION REPORT logic_orelse_a { "ORELSE-A" })
+            OR ELSE
+            (http.url is "/vr/logic/orelse/b" http.query["case"] is "orelse-a"
+             ACTION REPORT logic_orelse_b { "ORELSE-B" })
+            OR ELSE
+            (http.query["case"] is "orelse-a" TRUE
+             ACTION REPORT logic_orelse_fallback { "ORELSE-FALLBACK" })
+        )
+    ;
+DEFINE IDS "VR_ORELSE_B_008B"
+    CONDITION
+        http.url is "/vr/logic/orelse/start" http.query["case"] is "orelse-b"
+    NEXT
+        (
+            (http.url is "/vr/logic/orelse/a" http.query["case"] is "orelse-b"
+             ACTION REPORT logic_orelse_a { "ORELSE-A" })
+            OR ELSE
+            (http.url is "/vr/logic/orelse/b" http.query["case"] is "orelse-b"
+             ACTION REPORT logic_orelse_b { "ORELSE-B" })
+            OR ELSE
+            (http.query["case"] is "orelse-b"
+             ACTION REPORT logic_orelse_fallback { "ORELSE-FALLBACK" })
+        )
+    ;
+DEFINE IDS "VR_ORELSE_FALLBACK_008B"
+    CONDITION
+        http.url is "/vr/logic/orelse/start" http.query["case"] is "orelse-fallback"
+    NEXT
+        (
+            (http.url is "/vr/logic/orelse/a" http.query["case"] is "orelse-fallback"
+             ACTION REPORT logic_orelse_a { "ORELSE-A" })
+            OR ELSE
+            (http.url is "/vr/logic/orelse/b" http.query["case"] is "orelse-fallback"
+             ACTION REPORT logic_orelse_b { "ORELSE-B" })
+            OR ELSE
+            (http.query["case"] is "orelse-fallback" TRUE
+             ACTION REPORT logic_orelse_fallback { "ORELSE-FALLBACK" })
+        )
+    ;
+
+// All NEXT+AND rules use source order B AND C; request order varies by fixture.
+DEFINE IDS "VR_NEXT_AND_BC_008B"
+    CONDITION
+        http.url is "/vr/logic/next-and/a" http.query["case"] is "next-and-bc"
+    NEXT
+        (
+            (http.url is "/vr/logic/next-and/b" http.query["case"] is "next-and-bc")
+            AND
+            (http.url is "/vr/logic/next-and/c" http.query["case"] is "next-and-bc"
+             ACTION REPORT logic_next_and_bc { "NEXT-AND-B-C" })
+        )
+    ;
+DEFINE IDS "VR_NEXT_AND_CB_008B"
+    CONDITION
+        http.url is "/vr/logic/next-and/a" http.query["case"] is "next-and-cb"
+    NEXT
+        (
+            (http.url is "/vr/logic/next-and/b" http.query["case"] is "next-and-cb")
+            AND
+            (http.url is "/vr/logic/next-and/c" http.query["case"] is "next-and-cb"
+             ACTION REPORT logic_next_and_cb { "NEXT-AND-C-B" })
+        )
+    ;
+DEFINE IDS "VR_NEXT_AND_B_ONLY_008B"
+    CONDITION
+        http.url is "/vr/logic/next-and/a" http.query["case"] is "next-and-b-only"
+    NEXT
+        (
+            (http.url is "/vr/logic/next-and/b" http.query["case"] is "next-and-b-only")
+            AND
+            (http.url is "/vr/logic/next-and/c" http.query["case"] is "next-and-b-only"
+             ACTION REPORT logic_next_and_b_only { "UNEXPECTED-NEXT-AND" })
+        )
+    ;
+DEFINE IDS "VR_NEXT_AND_C_ONLY_008B"
+    CONDITION
+        http.url is "/vr/logic/next-and/a" http.query["case"] is "next-and-c-only"
+    NEXT
+        (
+            (http.url is "/vr/logic/next-and/b" http.query["case"] is "next-and-c-only")
+            AND
+            (http.url is "/vr/logic/next-and/c" http.query["case"] is "next-and-c-only"
+             ACTION REPORT logic_next_and_c_only { "UNEXPECTED-NEXT-AND" })
+        )
+    ;
+DEFINE IDS "VR_NEXT_AND_UNRELATED_008B"
+    CONDITION
+        http.url is "/vr/logic/next-and/a" http.query["case"] is "next-and-unrelated"
+    NEXT
+        (
+            (http.url is "/vr/logic/next-and/b" http.query["case"] is "next-and-unrelated")
+            AND
+            (http.url is "/vr/logic/next-and/c" http.query["case"] is "next-and-unrelated"
+             ACTION REPORT logic_next_and_unrelated { "NEXT-AND-UNRELATED-COMPLETE" })
+        )
+    ;
+DEFINE IDS "VR_NEXT_AND_SAME_OBS_008B"
+    CONDITION
+        http.url is "/vr/logic/next-and/a" http.query["case"] is "next-and-same"
+    NEXT
+        (
+            (http.url is "/vr/logic/next-and/same" http.query["case"] is "next-and-same")
+            AND
+            (http.url is "/vr/logic/next-and/same" http.query["case"] is "next-and-same"
+             ACTION REPORT logic_next_and_same { "NEXT-AND-SAME-COMPLETE" })
+        )
+    ;
+
+DEFINE IDS "VR_VAR_TX_008B"
+    CONDITION
+        http.url is "/vr/logic/var/start"
+    VAR
+        saved_tx = http.query["tx"]
+    NEXT
+        http.url is "/vr/logic/var/end"
+        http.query["tx"] is saved_tx
+        ACTION REPORT logic_var { FORMAT { "TX={}", saved_tx } }
+    ;
+
+DEFINE IDS "VR_CONCURRENT_INSTANCES_008B"
+    CONDITION
+        http.url is "/vr/logic/instances/start"
+    VAR
+        saved_tx = http.query["tx"]
+    NEXT
+        http.url is "/vr/logic/instances/end"
+        http.query["tx"] is saved_tx
+        ACTION REPORT logic_instances { FORMAT { "TX={}", saved_tx } }
+    ;
+
+// ==================================================
+// IPS TESTS
+// ==================================================
+// Reserved for future /ar/001..012 cases.
+// Grammar example (inactive): common predicates are conjunctive in one IPS leaf.
+// DEFINE IPS "AR_EXAMPLE_COMMON_PREDICATES"
+//     CONDITION
+//         http.method is HTTP.GET
+//         http.url is "/public"
+//         exists http.header["Accept"]
+//     ACTION
+//         tcp.redirect "127.0.0.1:5000"
+//     ;
+
+// ==================================================
+// IDS TESTS
+// ==================================================
+// Reserved for future TRUE/AND/OR/OR ELSE cases.
+// These examples are intentionally comments until they have dedicated
+// request fixtures and runtime evidence.
+// DEFINE IDS "VR_EXAMPLE_TRUE"
+//     CONDITION
+//         TRUE
+//     ACTION
+//         REPORT example_true { "always" }
+//     ;
+//
+// Multiple predicates in one leaf require the same Observation:
+// DEFINE IDS "VR_EXAMPLE_SAME_OBSERVATION"
+//     CONDITION
+//         obs.event is net.send
+//         http.method is HTTP.GET
+//         http.url is "/vr/same-observation"
+//     ACTION
+//         REPORT example_same_observation { "same event" }
+//     ;
+//
+// Stateful AND advances one child per Observation; OR chooses the most
+// specific complete current candidate, source-order breaking equal ties.
+// OR ELSE chooses the first complete branch from left to right.
+// DEFINE IDS "VR_EXAMPLE_LOGIC"
+//     CONDITION
+//         ((obs.event is net.send http.url is "/vr/and/a")
+//          AND (obs.event is net.recv http.url is "/vr/and/b"))
+//         OR (obs.event is net.send http.method is HTTP.GET
+//             http.url is "/vr/or")
+//         OR ELSE (obs.event is net.send http.url is "/vr/orelse")
+//     ACTION
+//         REPORT example_logic { "logic example" }
+//     ;
+
+// ==================================================
+// NEXT / STATEFUL TESTS
+// ==================================================
+// STRING_VAR_NEXT_001 above verifies per-instance VAR across NEXT.
+// The sample above is implemented in the active suite; its runtime status is
+// recorded by scripts/run-string-expr.sh, not implied by this comment.
+
+// ==================================================
+// REGRESSION TESTS
+// ==================================================
+// LAB_DETECT, LAB_BLOCK, LAB_SERVER1 and LAB_SERVER2 remain present above.
+
+// IDS inactivity timeout lifecycle coverage. Durations are seconds.
+DEFINE IDS "VR_TIMEOUT_MONITOR_006"
+    CONDITION
+        obs.event is "VR_TIMEOUT"
+    ACTION
+        REPORT timeout_monitor { FORMAT { "rule={} id={} point={}", obs.name, obs.obsid, obs.tag } }
+;
+
+DEFINE IDS "VR_TIMEOUT_NEXT_006"
+    TIMEOUT 2
+    CONDITION
+        obs.event is net.send
+        http.url is "/ids/timeout/next/a"
+    NEXT
+        obs.event is net.send
+        http.url is "/ids/timeout/next/b"
+        ACTION REPORT timeout_next_complete { "unexpected completion" }
+;
+
+DEFINE IDS "VR_TIMEOUT_RESET_006"
+    TIMEOUT 3
+    CONDITION
+        obs.event is net.send
+        http.url is "/ids/timeout/reset/a"
+    NEXT
+        obs.event is net.send
+        http.url is "/ids/timeout/reset/b"
+        ACTION REPORT timeout_reset_complete { "completed" }
+;
+
+DEFINE IDS "VR_TIMEOUT_UNRELATED_006"
+    TIMEOUT 2
+    CONDITION
+        obs.event is net.send
+        http.url is "/ids/timeout/unrelated/a"
+    NEXT
+        obs.event is net.send
+        http.url is "/ids/timeout/unrelated/b"
+;
+
+DEFINE IDS "VR_TIMEOUT_AND_006"
+    TIMEOUT 2
+    CONDITION
+        (obs.event is net.send
+         http.url is "/ids/timeout/and/a"
+         ACTION REPORT timeout_pending { "must be discarded" })
+        AND
+        (obs.event is net.send
+         http.url is "/ids/timeout/and/b"
+         ACTION REPORT timeout_and_complete { "completed" })
+;
+
+DEFINE IDS "VR_TIMEOUT_ORELSE_006"
+    TIMEOUT 2
+    CONDITION
+        (obs.event is net.send
+         http.url is "/ids/timeout/orelse/a"
+         NEXT obs.event is net.send
+              http.url is "/ids/timeout/orelse/complete")
+        OR ELSE
+        (obs.event is net.send
+         http.url is "/ids/timeout/orelse/b"
+         NEXT obs.event is net.send
+              http.url is "/ids/timeout/orelse/complete")
+;
+
+DEFINE IDS "VR_TIMEOUT_CONCURRENT_006"
+    TIMEOUT 2
+    CONDITION
+        obs.event is net.send
+        http.url is "/ids/timeout/concurrent/a"
+    NEXT
+        obs.event is net.send
+        http.url is "/ids/timeout/concurrent/b"
+        ACTION REPORT timeout_concurrent_complete { "completed" }
+;

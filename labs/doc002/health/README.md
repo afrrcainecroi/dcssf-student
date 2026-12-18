@@ -1,0 +1,3 @@
+# Sanità: percorso referral
+
+Server ospedale/laboratorio/referti. Copia `starter.ars` in `lab.ars` e `starter.scm` in `lab.scm`, poi scrivi la policy. Start `python3 ../tools/labctl.py start health`; DCSSF `bash ../run-va.sh health`; prepared checks `python3 ../tools/verify.py health`; stop `python3 ../tools/labctl.py stop health`. La query esplicita `tx` viene catturata nella `VAR` e confrontata dopo ogni `NEXT`; `X-Correlation-ID` resta un metadata richiesto dalle guardie IPS e un dato di audit, non la chiave di correlazione IDS. Nessuno dei due valori è un’identità autenticata. La variante `/health/abandon` serve a osservare il timeout in un run separato.

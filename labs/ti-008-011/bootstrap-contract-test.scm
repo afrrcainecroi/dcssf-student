@@ -1,0 +1,52 @@
+;; Run with: guile bootstrap-contract-test.scm
+;; Fixture-only scheduler/lifecycle test; not a VA startup or binding test.
+(load "bootstrap-contract.scm")
+
+(define (check condition message)
+  (unless condition (error message)))
+
+(define discover-calls 0)
+(define validate-calls 0)
+(define (discover-valid)
+  (set! discover-calls (+ discover-calls 1))
+  41)
+(define (validate-valid generation)
+  (set! validate-calls (+ validate-calls 1))
+  (check (= generation 41) "candidate generation was not pinned")
+  'FRESH)
+
+(check (eq? (ti-bootstrap-start! discover-valid validate-valid) 'STARTED)
+       "first start did not start")
+(check (eq? (ti-bootstrap-start! discover-valid validate-valid) 'ALREADY_STARTED)
+       "duplicate start was not idempotent")
+(check (ti-wait-for-state 'RUNNING) "task did not reach RUNNING")
+(check (= discover-calls 1) "discovery ran more than once")
+(check (= validate-calls 1) "candidate validation ran more than once")
+(check (= (ti-candidate) 41) "candidate generation was not retained")
+(check (eq? (ti-bootstrap-stop!) 'STOP_ACKNOWLEDGED)
+       "stop did not join and acknowledge")
+(check (eq? (ti-state) 'STOPPED) "task did not reach STOPPED")
+
+(define (discover-missing) #f)
+(check (eq? (ti-bootstrap-start! discover-missing validate-valid) 'STARTED)
+       "restart after stop did not start")
+(check (ti-wait-for-state 'DEGRADED) "missing bundle did not become DEGRADED")
+(check (eq? (ti-candidate) #f) "missing bundle was not represented as unavailable")
+(ti-bootstrap-stop!)
+
+(define (discover-fails) (throw 'synthetic-bootstrap-error "fixture-only"))
+(check (eq? (ti-bootstrap-start! discover-fails validate-valid) 'STARTED)
+       "exception fixture did not start")
+(check (ti-wait-for-state 'DEGRADED) "exception was not isolated")
+(check (ti-error) "exception diagnostic was lost")
+(ti-bootstrap-stop!)
+
+(define (spawn-fails thunk)
+  (throw 'synthetic-thread-start-error "fixture-only"))
+(check (eq? (ti-bootstrap-start! discover-valid validate-valid spawn-fails) 'START_FAILED)
+       "thread creation error was not reported")
+(check (eq? (ti-state) 'FAILED) "thread creation failure did not enter FAILED")
+(check (eq? (ti-bootstrap-stop!) 'STOPPED) "FAILED task could not be reset via stop")
+
+(check (= (ti-start-count-value) 4) "unexpected number of worker starts")
+(display "PASS: bootstrap fixture idempotence, pinning, failure isolation, stop/join, missing bundle\n")

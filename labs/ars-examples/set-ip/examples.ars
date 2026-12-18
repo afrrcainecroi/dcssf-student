@@ -1,0 +1,129 @@
+DEFINE SET sx_block = { "blocked" };
+
+DEFINE SET sx_empty = {};
+
+DEFINE SET sx_mutable = {};
+
+DEFINE SET sx_remove = { "remove-me" };
+
+DEFINE IPSET sx_ip_exact = { 127.0.0.1 };
+
+DEFINE IPSET sx_ip_wild = { 127.0.0.*:* };
+
+DEFINE IPSET sx_ip_other_wild = { 127.*.*.*:* };
+
+DEFINE IPSET sx_port_match = { 127.0.0.1:34108 };
+
+DEFINE IPSET sx_port_miss = { 127.0.0.1:34110 };
+
+DEFINE IPSET sx_port_omitted = { 127.0.0.1 };
+
+DEFINE IPSET sx_port_star = { 127.0.0.1:* };
+
+DEFINE IPS "ex_set_01"
+    CONDITION http.url is "/ex/set/static"
+        http.query["client"] is in sx_block
+    ACTION ANSWER 403 "SET-01-BLOCKED"
+;
+
+DEFINE IPS "ex_set_02_deny"
+    CONDITION http.url is "/ex/set/nonmember"
+        http.query["client"] is in sx_block
+    ACTION ANSWER 403 "SET-02-UNEXPECTED"
+;
+DEFINE IPS "ex_set_02_route"
+    CONDITION http.url is "/ex/set/nonmember"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_set_03_add_route"
+    CONDITION http.url is "/ex/set/add"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_set_03_add"
+    CONDITION obs.event is net.send
+        http.url is "/ex/set/add"
+    ACTION ADD http.query["client"] TO SET sx_mutable
+        REPORT set_03 { "SET-03-ADDED" }
+;
+DEFINE IPS "ex_set_03_deny"
+    CONDITION http.url is "/ex/set/add-check"
+        http.query["client"] is in sx_mutable
+    ACTION ANSWER 403 "SET-03-MEMBER"
+;
+DEFINE IPS "ex_set_03_route"
+    CONDITION http.url is "/ex/set/add-check"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_set_04_del_route"
+    CONDITION http.url is "/ex/set/remove"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+DEFINE IDS "ex_set_04_del"
+    CONDITION obs.event is net.send
+        http.url is "/ex/set/remove"
+        http.query["client"] is "remove-me"
+    ACTION DEL http.query["client"] FROM SET sx_remove
+        REPORT set_04 { "SET-04-REMOVED" }
+;
+DEFINE IPS "ex_set_04_deny"
+    CONDITION http.url is "/ex/set/remove-check"
+        http.query["client"] is in sx_remove
+    ACTION ANSWER 403 "SET-04-STILL-BLOCKED"
+;
+DEFINE IPS "ex_set_04_route"
+    CONDITION http.url is "/ex/set/remove-check"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_set_05_deny"
+    CONDITION http.url is "/ex/set/empty"
+        http.query["client"] is in sx_empty
+    ACTION ANSWER 403 "SET-05-UNEXPECTED"
+;
+DEFINE IPS "ex_set_05_route"
+    CONDITION http.url is "/ex/set/empty"
+    ACTION tcp.redirect "127.0.0.1:32950"
+;
+
+DEFINE IPS "ex_ip_01"
+    CONDITION http.url is "/ex/ip/exact"
+        net.ipsrc is in sx_ip_exact
+    ACTION ANSWER 200 "IP-01-EXACT"
+;
+
+DEFINE IPS "ex_ip_02"
+    CONDITION http.url is "/ex/ip/wild"
+        net.ipsrc is in sx_ip_wild
+    ACTION ANSWER 200 "IP-02-WILDCARD"
+;
+
+DEFINE IPS "ex_ip_03"
+    CONDITION http.url is "/ex/ip/all-wild"
+        net.ipsrc is in sx_ip_other_wild
+    ACTION ANSWER 200 "IP-03-ALL-WILDCARD"
+;
+
+DEFINE IPS "ex_ip_04"
+    CONDITION http.url is "/ex/ip/port-match"
+        net.ipsrc is in sx_port_match
+    ACTION ANSWER 200 "IP-04-PORT-MATCH"
+;
+
+DEFINE IPS "ex_ip_05"
+    CONDITION http.url is "/ex/ip/port-miss"
+        net.ipsrc is in sx_port_miss
+    ACTION ANSWER 403 "IP-05-PORT-MISS"
+;
+
+DEFINE IPS "ex_ip_06_omitted"
+    CONDITION http.url is "/ex/ip/port-omitted"
+        net.ipsrc is in sx_port_omitted
+    ACTION ANSWER 200 "IP-06-OMITTED-PORT-MATCH"
+;
+DEFINE IPS "ex_ip_06_star"
+    CONDITION http.url is "/ex/ip/port-star"
+        net.ipsrc is in sx_port_star
+    ACTION ANSWER 200 "IP-06-STIPS-PORT-MATCH"
+;

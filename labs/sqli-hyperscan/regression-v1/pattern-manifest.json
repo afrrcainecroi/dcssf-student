@@ -1,0 +1,11 @@
+{
+  "format": "dcssf-hyperscan-teaching-pattern-manifest/v1",
+  "profile_id": "sqli-teaching-v1",
+  "mode": "regex",
+  "flags": ["CASELESS", "DOTALL"],
+  "pattern_ids": [
+    {"id": 0, "pattern": "'\\s*OR\\s*'[^']*'\\s*="},
+    {"id": 1, "pattern": "\\bUNION\\s+SELECT\\b"}
+  ],
+  "note": "Order is normative for IDs. This source manifest is not a serialized Hyperscan database and is not an authenticity signature."
+}

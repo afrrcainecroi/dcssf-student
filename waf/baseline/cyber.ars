@@ -1,0 +1,100 @@
+// Pattern signature strings are compiled as Hyperscan regexes by this build.
+define set lab_signatures = { "select", "<script", "[.][.]", ";id" };
+define urlset server1_urls = { /, /echo, /observe, /login };
+define urlset server2_urls = { /data };
+
+// IDS / IDS: detect the inert signature on /observe and issue a report.
+// IPS routing still forwards this URL to server1, so the request is allowed.
+DEFINE IDS "LAB_DETECT"
+    CONDITION
+        obs.event is net.send
+        http.method is HTTP.POST
+        http.url is "/observe"
+        CALL "lab-matched" WITH "lab-vr", "lab_signatures", "true", http.data["0_FULL_DATA"], "false"
+    ACTION
+        REPORT lab { CAT { "WAF-IDS: POST /observe; firma rilevata" } }
+    ;
+
+// IPS / IPS: block this path when a signature is present. No redirect follows.
+DEFINE IPS "LAB_BLOCK"
+    CONDITION
+        http.method is HTTP.POST
+        http.url is "/lab"
+        CALL "lab-matched" WITH "lab-ar", "lab_signatures", "true", http.data["0_FULL_DATA"], "false"
+    ACTION
+        ANSWER "WAF: richiesta bloccata nel laboratorio"
+    ;
+
+// Allowed service routes: tcp.redirect is the syntax used by the working
+// sdc-1604.ars example; the target is a host-local backend port.
+DEFINE IPS "LAB_SERVER1"
+    CONDITION
+        http.url is in server1_urls
+    ACTION
+        tcp.redirect "127.0.0.1:5000"
+    ;
+
+DEFINE IPS "LAB_SERVER2"
+    CONDITION
+        http.url is in server2_urls
+    ACTION
+        tcp.redirect "127.0.0.1:5001"
+    ;
+
+// ============================================================
+// ESEMPI DIDATTICI — NON ATTIVI
+// Sono commenti deliberati: gli esempi mostrano costrutti presenti
+// nel parser o in sdc-1604.ars senza cambiare le regole VERIFIED.
+// ============================================================
+// Filtro combinato per metodo, URL e presenza di header.
+// DEFINE IPS "DEMO_GET_CON_HEADER"
+//     CONDITION
+//         http.method is HTTP.GET
+//         http.url is "/public"
+//         exists http.header["Accept"]
+//     ACTION
+//         tcp.redirect "127.0.0.1:5000"
+//     ;
+
+// Risposta locale diretta, forma ANSWER supportata dal parser.
+// DEFINE IPS "DEMO_RISPOSTA"
+//     CONDITION
+//         http.url is "/maintenance"
+//     ACTION
+//         ANSWER "Servizio temporaneamente non disponibile"
+//     ;
+
+// Redirect HTTP: il parser riconosce HTTP.REDIRECT; collaudare il
+// comportamento sul deployment prima di attivare la regola.
+// DEFINE IPS "DEMO_REDIRECT_HTTP"
+//     CONDITION
+//         http.url is "/old"
+//     ACTION
+//         HTTP.REDIRECT "/new"
+//     ;
+
+// Mutazione di set e callback di rate limiting ricavate dall'esempio
+// reale sdc-1604.ars/.scm. La funzione RateLimit non è definita qui.
+// DEFINE set ipclient_bloccati = { };
+// DEFINE IPS "DEMO_RATE_LIMIT"
+//     CONDITION
+//         http.method is HTTP.GET
+//         http.url is "/rest"
+//         exists http.query["q"]
+//         ! net.ipsrc is in ipclient_bloccati ":.*" ""
+//         CALL "RateLimit" WITH net.ipsrc, ipclient_bloccati
+//     ACTION
+//         tcp.redirect "127.0.0.1:5000"
+//     ;
+
+// Correlazione IDS minimale: la grammatica accetta NEXT(expr).
+// Adattare evento, report e contesto all'applicazione prima di attivarla.
+// DEFINE IDS "DEMO_CORRELAZIONE"
+//     CONDITION
+//         (obs.event is net.send)
+//         NEXT(
+//             obs.event is net.recv
+//             ACTION
+//                 REPORT demo { CAT { "scambio osservato" } }
+//         )
+//     ;

@@ -1,0 +1,5 @@
+define urlset api_routes = { /api/search };
+DEFINE IPS "API_BASELINE_ROUTE"
+    CONDITION http.url is in api_routes
+    ACTION tcp.redirect "127.0.0.1:32801"
+;
