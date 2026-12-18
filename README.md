@@ -1,14 +1,16 @@
 # DCSSF — Distributed Cooperative Systems Security Framework
 
+**Project edition: 4.5**
+
 DCSSF is a framework for applying policy to application requests and correlating observed events across services that cooperate in distributed workflows. It provides mechanisms for inline request handling and asynchronous event processing. Applications and participating organizations remain responsible for identity, authorization, data integrity, and transaction commits.
 
 This student repository includes the technical reference, the professional cybersecurity manual, runnable synthetic service examples, WAF labs, starter policies, and fixtures. The examples support study and design work; “didactic” describes the manual and fixtures, not a restriction on how the project may be used.
 
-- **Manuals:** open [`manual/index.html`](manual/index.html) locally for the two-document portal: technical reference and professional cybersecurity manual for WAF/IDS/IPS.
+- **Manuals, online:** [open the manual portal](https://afrrcainecroi.github.io/dcssf-student/manual/index.html), the [technical reference](https://afrrcainecroi.github.io/dcssf-student/manual/reference/index.html), or the [professional cybersecurity manual for WAF/IDS/IPS](https://afrrcainecroi.github.io/dcssf-student/manual/cybersecurity/index.html).
+- **Manuals, offline:** open [`manual/index.html`](manual/index.html) for the two-document portal.
 - **Language guide:** [`manual/reference/language/index.html`](manual/reference/language/index.html).
 - **HTTP observation reference:** [`manual/reference/language/http-observations.html`](manual/reference/language/http-observations.html).
 - **Distribution notes:** [`DISTRIBUTION.md`](DISTRIBUTION.md).
-- **Historical release record:** [v0.1.0](https://github.com/afrrcainecroi/dcssf-cybersecurity-labs/releases/tag/v0.1.0). The record is retained as a historical identifier.
 
 ## Quick start
 
